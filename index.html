@@ -196,6 +196,7 @@ body.menu #pad{display:none} /* 메뉴가 떠 있는 동안(첫 화면, 죽은 �
 /* 퇴근 랭킹 화면: 위쪽 빈 곳 없이 제목 바로 아래부터 목록이 화면을 채운다(사용자 의견, 2026-12-27) */
 #panel.rk{position:fixed;inset:0;background:#1a1230;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:hidden}#panel.rk #ttl{font-size:26px;margin:0;line-height:36px;flex:none}#panel.rk #msg{flex:none;margin:6px 0 0}
 #panel.rk #acts{flex:1;min-height:0;margin:10px 0 0;flex-flow:column nowrap;max-width:520px}#panel.rk #log{flex:0 1 auto;min-height:0;max-height:none;background:#24164a}#panel.rk #acts .ed{flex:none;margin-top:auto;background:#4a2f7a}@media (orientation:landscape) and (max-height:560px){#panel.rk #acts{max-width:760px}#panel.rk #log{flex:1 1 0}#panel.rk #acts .ed{min-width:96px;min-height:48px;margin-left:auto}}
+#panel.rk #acts{position:relative}#panel.rk .conf{position:absolute;top:-120px;left:-14px;width:calc(100% + 28px);height:200px;image-rendering:pixelated;pointer-events:none}#panel.rk .duo{position:absolute;bottom:calc(100% - 3px);left:max(42px,50% - 150px);height:48px;width:auto;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(2px 0 #8a6fd0) drop-shadow(-2px 0 #8a6fd0) drop-shadow(0 -2px #8a6fd0)}#panel.rk .duo.b{left:auto;right:max(42px,50% - 150px);scale:-1 1}
 #log .ace{display:inline-block;font-style:normal;font-size:12px;line-height:1;padding:3px 6px;margin-right:6px;border-radius:3px;background:#ffc928;color:#3b1d05;box-shadow:0 2px 0 #7a4a00} /* 1등에게만 붙는 우수사원 딱지(사용자 아이디어, 2026-12-27) */
 #log li.r2 b{color:#dfe6f2}#log li.r3 b{color:#e8a26a}
 #log li.hot{animation:fadeUp .35s both,mine 1.4s 1s ease-in-out infinite;animation-delay:calc(var(--i,0)*.07s + .15s),1s}
@@ -386,7 +387,8 @@ function endStop(){endMute();EO=0;EN=0}
 function music(){
  if(endT&&mode!=='title'){song=-1;endLoop();return} // 엔딩은 전용 곡
  const ti=mode==='title';if(!ac||ac.state!=='running'||mode!=='play'&&!ti||clearT&&!ti)return;const bo=!ti&&boss;if(bo&&bo.st==='die')return; // 보스가 쓰러지는 동안은 음악이 멎는다
- const fv=!ti&&p?.fv>0,bpm=ti?96:bo?(bo.hp<2?172:bs().ph?156:144):fv?176:[132,104,150,124,140][stage],d=30/bpm,sg=ti?9:bo?6:fv?4:stage===4?5:stage;if(sg!==song){song=sg;noteI=0} // 곡이 바뀌면 처음부터
+ const pw=!ti&&!bo&&p?.pow>60; // 카페인 충전: 같은 곡이 1.3배 빨라지고 높은 멜로디와 북이 붙는다. 끝나기 1초 전에 돌아와 곧 끝남을 알린다. 보스전은 그대로(2026-12-28)
+ const fv=!ti&&p?.fv>0,bpm=(ti?96:bo?(bo.hp<2?172:bs().ph?156:144):fv?176:[132,104,150,124,140][stage])*(pw?1.3:1),d=30/bpm,sg=ti?9:bo?6:fv?4:stage===4?5:stage;if(sg!==song){song=sg;noteI=0} // 곡이 바뀌면 처음부터
  if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;
  while(nextNote<ac.currentTime+.18){
   if(ti){titleNote(noteI++,nextNote,d);nextNote+=d;continue}
@@ -394,6 +396,7 @@ function music(){
   if(bo){tone(hz(b-12+BB[i%8]),nextNote,d*.9,'sawtooth',.05);if(i%4===0)tone(150,nextNote,.12,'triangle',.3,45);if(i%8===4)tone(2400,nextNote,.05,'square',.014,900)} // 쉬지 않고 두드리는 낮은 베이스와 북
   else if(i%2===0)tone(hz(b-12+(i%4?7:0)),nextNote,d*1.5,'triangle',.15);
   if(me[i]!=null&&(noteI%64<56||i%2===0))tone(hz(me[i]),nextNote,d*1.4,'square',.03);
+  if(pw){if(me[i]!=null)tone(hz(me[i]+12),nextNote,d*.8,'square',.022);if(i%4===0)tone(150,nextNote,.1,'triangle',.2,50)}
   if(i%4===2)tone(6000,nextNote,.03,'square',.012);
   nextNote+=d;noteI++;
  }
@@ -604,6 +607,7 @@ const mmss=f=>{const s=floor(f/60);return floor(s/60)+':'+String(s%60).padStart(
 const PTS=()=>[['야근수당',coins*100],['열쇠',Object.values(got).filter(v=>v==='S').length*1000],['시간',tf?0:left()*100]],score=()=>PTS().reduce((a,q)=>a+q[1],0),num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
 const left=()=>max(0,L.lim-floor(frames/60)); // 남은 시간. 0이 되면 죽는다(timeUp)
 const C0=78,CP=24,CE=C0+CP*3; // 점수가 오르기 시작하는 때, 항목마다 걸리는 프레임, 다 오른 때(clearT)
+const paid=i=>clearT?clamp((clearT-C0-i*CP)/(CP-5),0,1):0; // 정산 진행(0 야근수당, 1 열쇠, 2 시간): 화면 위 숫자도 이만큼 비운다(코인과 열쇠도 비워지면 좋겠다는 사용자 의견, 2026-12-28)
 const rolled=()=>floor(PTS().reduce((a,q,i)=>a+q[1]*clamp((clearT-C0-i*CP)/(CP-5),0,1),0));
 function rec(){newRec=newSc=0;if(dbg)return;const A=sv().best,k=ix(),b=A[k],s=score();newRec=!b||frames<b.f;newSc=s>(b?.s||0);A[k]={f:newRec?frames:b.f,w:newRec?who():b.w,s:max(s,b?.s||0)};store()} // 스테이지 최고 기록(시간 f, 점수 s)
 /* 이번 판 점수(run): 시작한 층부터 통과한 층 점수를 더한다. 죽고 "다시 도전"해도 점수는 그대로 이어진다.
@@ -1462,14 +1466,14 @@ let keyC=0,keyT=-99;const HKEY=['.hyyy.','hy..yy','yy..yo','.yyoo.','..yo..','..
 let hudH=3,hudHT=-99;
 function hud(){
  const GW=vw>=560?100:60,gx=hr-82-GW,up=gx-31-100>=190; // 왼쪽: 열쇠와 남은 시간. 오른쪽: 야근수당 → 막대 → 하트(막대가 차면 바로 옆 하트가 찬다, 사용자 요청 2026-12-27). up: 가운데가 넓어 보스 체력을 맨 위에 둘 수 있음
- {const r=left(),u=clearT?clamp((clearT-C0-CP*2)/(CP-5),0,1):0,q=ceil(r*(1-u)),red=q<=10&&!clearT;ci(20,56,9,'#1d1233');ci(20,56,7,red?'#ff8a7f':'#fff6dc');ln('#1d1233',2,20,56,20,51);ln('#1d1233',2,20,56,23,58);txt(String(q),35,63,18,red&&t%30<15?'#ff5a4f':'#fff6dc','left')} // 남은 시간
+ {const r=left(),u=paid(2),q=ceil(r*(1-u)),red=q<=10&&!clearT;ci(20,56,9,'#1d1233');ci(20,56,7,red?'#ff8a7f':'#fff6dc');ln('#1d1233',2,20,56,20,51);ln('#1d1233',2,20,56,23,58);txt(String(q),35,63,18,red&&t%30<15?'#ff5a4f':'#fff6dc','left')} // 남은 시간
  if(hearts!==hudH){if(hearts>hudH)hudHT=t;hudH=hearts}for(let i=0;i<3;i++){const x=hr-64+i*26,on=i>=3-hearts,nx=i===2-hearts,q=nx&&gauge>=GN?1+sin(t*.2):0,z=nx||i!==3-hearts||t<hudHT?q:sin(clamp((t-hudHT)/20,0,1)*Math.PI)*5;heart(x,26,13+z,'#1d1233');heart(x,26,10+z,on?'#e8483f':'#6a5a7a');if(on)ci(x-4,23,2.2,'#ffb0a0')} // 막대에 가까운 하트부터 비고, 채워지면 톡 튄다
-  {if(coins!==hudC){if(coins>hudC)hudT=t;hudC=coins}const u=clamp(1-(t-hudT)/12,0,1)*(t>=hudT?1:0),z=sin(u*Math.PI);txt(String(coins),gx+4,58-z*3,18,u>0?'#8ff5e4':'#fff6dc','left')} // 이 층에서 모은 야근수당 개수: 막대가 다 찬 뒤에도 쌓이는 게 보이게(사용자 의견, 2026-12-26). 먹으면 톡 튄다
+  {if(coins!==hudC){if(coins>hudC)hudT=t;hudC=coins}const u=clamp(1-(t-hudT)/12,0,1)*(t>=hudT?1:0),z=sin(u*Math.PI);txt(String(ceil(coins*(1-paid(0)))),gx+4,58-z*3,18,u>0||paid(0)>0&&paid(0)<1?'#8ff5e4':'#fff6dc','left')} // 이 층에서 모은 야근수당 개수: 막대가 다 찬 뒤에도 쌓이는 게 보이게(사용자 의견, 2026-12-26). 먹으면 톡 튄다
  if(one('item_coin'))blit(one('item_coin'),'_',gx-14,41,30);else{ci(gx-14,26,13,'#1d1233');ci(gx-14,26,10,'#5fe0d4');ci(gx-18,23,2.2,'#e6fffb')}
  {const f=gauge>=GN,z=f?.5+.5*sin(t*.2):0;rr(gx,19,GW,15,7.5,'#1d1233');rr(gx+3,22,(GW-6)*gauge/GN,9,4.5,f?(z>.5?'#fff0a8':'#ffd95a'):'#48e3ca')} // 야근수당 게이지: 다 차면 체력 1칸. 민트 하트가 체력 하트와 헷갈려 민트 코인으로 바꿈(사용자 의견, 2026-12-26)
 
  if(L.op>=125&&!clearT&&!endT&&(princess||L.gate).x>cam+vw-20&&t%40<26){po('#1d1233',vw-44,vh*.42-19,vw-10,vh*.42,vw-44,vh*.42+19);po('#ffc928',vw-40,vh*.42-12,vw-18,vh*.42,vw-40,vh*.42+12)} // 엘리베이터는 오른쪽
- const n=Object.values(got).filter(v=>v==='S').length;if(n!==keyC){if(n>keyC)keyT=t;keyC=n}for(let i=0;i<3;i++){const on=i<n,z=on&&i===n-1&&t>=keyT?sin(clamp((t-keyT)/16,0,1)*Math.PI)*5:0;hudKey(22+i*26,17-Math.round(z/2)*2,on)} // 투명도로만 나누니 차이가 적다는 사용자 의견(2026-12-26). 얻으면 톡 튄다
+ const n=Object.values(got).filter(v=>v==='S').length;if(n!==keyC){if(n>keyC)keyT=t;keyC=n}for(let i=0;i<3;i++){const k=n*(1-paid(1)),on=i<ceil(k),z=!on?0:k<n?(i===ceil(k)-1?sin((ceil(k)-k)*Math.PI)*8:0):i===n-1&&t>=keyT?sin(clamp((t-keyT)/16,0,1)*Math.PI)*5:0;hudKey(22+i*26,17-Math.round(z/2)*2,on)} // 투명도로만 나누니 차이가 적다는 사용자 의견(2026-12-26). 얻으면 톡 튄다
  if(boss&&boss.st!=='die'){const U=up?72:0,w=min(up?220:260,up?gx-161:vw-60),x=up?clamp((vw-w)/2,115,gx-46-w):(vw-w)/2;txt(tx(bi().nm),x+w/2,90-U,up?15:17);rr(x-3,97-U,w+6,16,8,'#1d1233');const N=bi().hp;for(let i=0;i<N;i++)rr(x+i*w/N+2,100-U,w/N-4,10,4,i<boss.hp?'#e8483f':'#4a2f7a')} // 넓은 화면에서는 보스 얼굴을 가리지 않게 맨 위로
  if(p.fv>0&&mode==='play'){const w=150,x=up?clamp(vw/2-w/2,115,gx-46-w):vw/2-w/2,y=up?14:82,r=p.fv<=120&&t%20<10;txt('점심시간!',x+w/2,y+12,17,r?'#ff8a7f':'#ffe28a');rr(x-3,y+18,w+6,13,6,'#1d1233');rr(x,y+21,w*p.fv/FV,7,3,r?'#ff5a4f':'#ffc928')}
  if(banner>0&&mode==='play'){c.globalAlpha=min(1,banner/30);txt(fname(fl),vw/2,vh*.36,30);c.globalAlpha=1}
@@ -1570,7 +1574,7 @@ function show(){
  const set=(a,b)=>{$('ttl').textContent=a;$('msg').textContent=b};
  const n=Object.values(got).filter(v=>v==='S').length,res=`야근수당 ${coins}개 · ${tx('item')} ${n}/3 · ${time()}`,home=()=>{mode='title';show()};
  $('acts').classList.toggle('fl',m==='title'&&!!pickF);
- if(m==='title'&&pickF===2){$('who').hidden=true;set('퇴근 랭킹',NET&&netOff?'지금은 연결이 안 돼서 이 기기의 기록만 보여요.':NET&&!net?'다른 야근러들의 기록을 불러오는 중…':logList().length?'':'아직 아무도 없어요.\n첫 번째 우수사원이 되어 주세요!');if(logList().length)logBox(-1);btn('뒤로',()=>{pickF=0;show()},'ed');return}
+ if(m==='title'&&pickF===2){$('who').hidden=true;set('퇴근 랭킹',NET&&netOff?'지금은 연결이 안 돼서 이 기기의 기록만 보여요.':NET&&!net?'다른 야근러들의 기록을 불러오는 중…':logList().length?'':'아직 아무도 없어요.\n첫 번째 우수사원이 되어 주세요!');if(logList().length){logBox(-1);if(!$('msg').textContent)rkDuo()}btn('뒤로',()=>{pickF=0;show()},'ed');return}
  if(m==='title'&&pickF){$('who').hidden=true;set('몇 층으로 갈까요?','');const V=sv(); // 엘리베이터 단추처럼 층 고르기
   for(let n=1;n<=TOP;n++){const i=FL.findIndex(q=>q.n===n),q=V.best[n],ok=i>=0&&(DEV||n<=reach()||!!q||!!V.best[n-1]);const nm=ok?FL[i].nm||tx('s'+FL[i].th):'',ks=V.suns[n]||0,b=btn(`<b>${n}</b>${ok?`<span class="ks">${[0,1,2].map(k=>`<i class="${k<ks?'on':''}"></i>`).join('')}</span>`:''}<canvas class="ic"></canvas><span class="nm2${nm.length>5?' lo':''}">${esc(nm)||'잠김'}</span><small>${q?q.s?num(q.s)+'점':mmss(q.f):ok?'도전!':'&nbsp;'}</small>`,()=>play(i),'st fb'+(ok&&FL[i].b!=null?' bs':'')+(ok&&!q&&n===V.open?' nx':''));
    b.style.setProperty('--z',['#2c706b','#3d4ba6','#93313f','#3c639f','#1c6673'][FL[i].th]);b.disabled=!ok;b.setAttribute('aria-label',fname(i)+(ok?`, ${tx('item')} ${ks}/3`:', 잠김'));floorPic(b.querySelector('canvas'),i,ok,!!q)}
@@ -1602,6 +1606,20 @@ const STEP=[['run1',1],['idle',0],['run2',1],['idle',0]],MARCH=[...STEP,...STEP,
 const march=(el,w)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches){face(el,w,'jump');return}
  let last;/* 블루투스 이어폰처럼 소리가 늦게 나오면 그만큼 기다린다 */const t0=performance.now()+320+min(.4,ac?.outputLatency||0)*1000,go=now=>{if(last&&!el.isConnected)return;const m=now<t0?STEP[1]:MARCH[floor((now-t0)/100)%MARCH.length];
   if(m!==last){last=m;face(el,w,m[0]);el.style.transform=`translateY(${-m[1]/24*100}%)`}requestAnimationFrame(go)};go(performance.now())};
+const rkDuo=()=>{ // 랭킹 제목 양옆: 목록 위에 선 둘이 웃는 얼굴로 서로 마주 보고 번갈아 폴짝 뛰며 꽃가루를 뿌린다(사용자 의견, 2026-12-28)
+ const A=$('acts'),cv=document.createElement('canvas'),x=cv.getContext('2d'),W=cv.width=ceil((A.clientWidth+28)/2),Hh=cv.height=100,top=60,ps=[],still=matchMedia('(prefers-reduced-motion:reduce)').matches; // 1칸 = 화면 2px. top: 목록 윗변
+ cv.className='conf';cv.setAttribute('aria-hidden','true');A.append(cv);
+ const D=[['key',0,1],['bok',11,-1]].map(([w,k,d])=>{const el=document.createElement('canvas');el.className='duo'+(k?' b':'');el.setAttribute('aria-hidden','true');A.append(el);return{w,k,d,el,y:-1}}),
+  pic=(q,k)=>{const im=glad(art(q.w,k,'idle'),q.w);if(!im)return face(q.el,q.w,k);const z=q.el.getContext('2d');q.el.width=im.width;q.el.height=im.height;z.imageSmoothingEnabled=false;z.drawImage(im,0,0)};
+ for(const q of D)pic(q,'idle');if(still)return;
+ const C=['#ffc928','#ff7fae','#5fe0d4','#fff6dc','#a98cf0','#ff8a4a'],t0=performance.now();let pt=t0;
+ const go=now=>{if(!cv.isConnected)return;const f=min(3,(now-pt)/16.7);pt=now;
+  for(const q of D){const y=[3,5,6,5,3][(max(0,floor((now-t0)/90))+22-q.k)%22]||0;if(y===q.y)continue;const up=y&&!(q.y>0);if(!y!==!(q.y>0)||q.y<0)pic(q,y?'jump':'idle');q.y=y;q.el.style.transform=`translateY(${-y/24*100}%)`;
+   if(up){const X=(q.el.offsetLeft+q.el.offsetWidth/2+14)/2;for(let i=0;i<22;i++)ps.push({x:X+(random()-.5)*14,y:top-16,vx:q.d*(random()*1.5-.25)+(random()-.5)*.5,vy:-.9-random()*1.3,c:C[floor(random()*C.length)],r:random()*9,l:0})}}
+  x.clearRect(0,0,W,Hh);
+  for(let i=ps.length;i--;){const o=ps[i];o.l+=f;o.vy=min(.55,o.vy+.045*f);o.vx*=.985**f;o.x+=(o.vx+sin(o.l*.09+o.r)*.22)*f;o.y+=o.vy*f;if(o.y>Hh){ps.splice(i,1);continue}
+   x.globalAlpha=clamp((Hh-6-o.y)/34,0,1);x.fillStyle=o.c;const e=floor(o.l/7+o.r)%3;x.fillRect(floor(o.x),floor(o.y),e===1?1:2,e===2?1:2)}
+  x.globalAlpha=1;requestAnimationFrame(go)};requestAnimationFrame(go)};
 function card(n){ // 층 통과 카드: 층 이름 띠, 뛰는 내 캐릭터, 최고 점수 도장, 이번 층 점수, 하트·열쇠·시간 칸, 최단 시간, 누적 점수
  const b=sv().best[ix()],d=document.createElement('div'),hot=!dbg&&newSc,fast=!dbg&&newRec;d.id='card';
  d.innerHTML=`<b class="ti">${esc(fname(fl))} 통과!</b><div class="me"><canvas class="fc" aria-label="${esc(WHO[who()])}"></canvas>${hot?'<b class="stp">최고<br>점수</b>':''}</div><b class="sc">${num(score())}</b><small>${'이번 층 점수'+(!dbg&&!hot&&b?' · 최고 '+num(b.s):'')}</small>
