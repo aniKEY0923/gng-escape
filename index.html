@@ -276,8 +276,8 @@ const FL=[{n:1,th:0,m:'f1',r:'office',nm:'사무실'},{n:2,th:0,m:'f2',r:'pantry
 if(!save.pv)save.pv={v:2,open:[1,1,5,9][save.open]||1,suns:{4:save.suns[0]||0,8:save.suns[1]||0,12:save.suns[2]||0},best:{}}; // 기록은 층 번호로 저장(pv). 옛 스테이지 3개의 진행은 1, 5, 9층으로 옮긴다
 if(save.pv.v!==2){for(const k in save.pv.best)if(save.pv.best[k])delete save.pv.best[k].s;save.pv.open=min(save.pv.open,5);save.pv.v=2} // 시간 점수가 바뀌어 최고 점수만 새로 시작
  if(!save.pv.sw){for(const o of[save.pv.best,save.pv.suns])if(o)[o[6],o[15]]=[o[15],o[6]];save.pv.sw=1;store()} // 6층과 15층을 맞바꿀 때(2026-12-23) 최고 기록과 열쇠도 한 번 따라 옮긴다
- if(save.pv.best?.[12]&&save.pv.open===12)save.pv.open=13; // 12층이 마지막이던 때 엔딩을 본 기록은 13층부터 잇는다
- if(save.pv.best?.[16]&&save.pv.open===16)save.pv.open=17; // 16층이 마지막이던 때도 같다
+ if(save.pv.best?.[12]&&save.pv.open===12&&save.run?.n!==12)save.pv.open=13; // 12층이 마지막이던 때 엔딩을 본 기록은 13층부터 잇는다
+ if(save.pv.best?.[16]&&save.pv.open===16&&save.run?.n!==16)save.pv.open=17; // 16층이 마지막이던 때도 같다
 let fl=0,pickF=0,newSel=0,gate0=save.mute?0:1;const sv=()=>save.pv,ix=(i=fl)=>FL[i].n,reach=()=>max(sv().top||1,sv().open),bi=()=>BOSS[FL[fl].b]; // 지금 층(FL 번호), 층 고르기 화면, 저장 칸, 가 본 가장 높은 층, 이 층의 보스
 const fname=i=>FL[i].n+'층 '+(FL[i].nm||tx('s'+FL[i].th));
 const WHO={key:'키인턴',bok:'복실이'},PS=['idle','run1','run2','jump','glide','hurt'],RS=['caged','free'];
@@ -779,7 +779,7 @@ function step(){
  if(L.arena){bossStep();taskStep();pileStep();orgStep()}
  /* 문 */
  gateStep();
- if(L.gate&&!L.gate.lock&&p.x>L.gate.x+6&&p.g){clearT=1;sfx.win();const n=Object.values(got).filter(v=>v==='S').length;const V=sv();if(!run.dev)V.suns[ix()]=max(V.suns[ix()]||0,n);said=0;if(!run.dev){V.open=max(V.open,FL[min(fl+1,FL.length-1)].n);V.top=reach();save.run={w:who(),s:run.s+score(),from:run.from,id:run.id,n:V.open>FL[fl].n?FL[min(fl+1,FL.length-1)].n:0,dbg:run.dbg||dbg}}store();rec()}
+ if(L.gate&&!L.gate.lock&&p.x>L.gate.x+6&&p.g){clearT=1;sfx.win();const n=Object.values(got).filter(v=>v==='S').length;const V=sv();if(!run.dev)V.suns[ix()]=max(V.suns[ix()]||0,n);said=0;if(!run.dev){V.top=max(reach(),FL[min(fl+1,FL.length-1)].n);V.open=FL[min(fl+1,FL.length-1)].n;save.run={w:who(),s:run.s+score(),from:run.from,id:run.id,n:V.open>FL[fl].n?FL[min(fl+1,FL.length-1)].n:0,dbg:run.dbg||dbg}}store();rec()}
  follow();
 }
 function follow(){
@@ -1583,7 +1583,7 @@ function show(){
  if(m==='title'){if(gate0)gateOn();if(save.run&&!save.run.w)save.run.w=who();const o=max(0,FL.findIndex(q=>q.n===sv().open)),r=o&&save.run?.n===FL[o].n?save.run.w:'',go2=r&&!newSel;if(r)$('who').hidden=true;if(go2)save.who=r; /* 하던 판이 있으면 캐릭터 고르기를 숨기고 "새로 시작" 안에 둔다: 고를 수 있는데 이어서 하기는 고정이라 어색하다는 사용자 의견(2026-12-26) */set(tx('title'),tx('intro'));if(!cfg.t.title)P.classList.add('lg'),$('ttl').innerHTML='<img src="art/logo4.webp" width="1680" height="288" alt="뭐든지 탈출은 신나잖아">'; /* 로고(Codex). 제목 문구를 직접 바꿨으면 글자로 */{const n=esc(WHO[mate()]);$('msg').innerHTML=esc(tx('intro')).split(n).join(`<span class="nm">${n}</span>`)}whoRow();/* 한 판 동안은 캐릭터 고정(사용자 결정, 2026-12-26): 이어서 하기는 하던 캐릭터(save.run.w)로 간다 */const first=()=>{const V=sv();V.top=reach();V.open=1;store();play(0)},devB=k=>btn('개발',()=>{pickF=3;show()},k) /* 임시: 사용자가 모든 층을 시험하는 버튼(사용자 요청, 2026-12-28). 진행·최고 기록·랭킹에는 남지 않는다(run.dev). 끝나면 devB와 pickF 3을 지운다 */,rec2=()=>btn('퇴근 랭킹',()=>{pickF=2;netT=0;show();netSync()},'ed hf');
   if(r){const g=btn(`이어서 하기<small>${jo(WHO[r],'으로','로')} ${FL[o].n}층부터</small>`,()=>{save.who=r;play(o,0,0)},'go wf'),q=document.createElement('canvas');q.className='rf';g.append(q);head(q,r);btn('새로 시작',()=>{newSel=!newSel;show();if(newSel)showOff()},'ed hf'+(newSel?' op':'')).setAttribute('aria-expanded',!!newSel);rec2();
    {const d=document.createElement('div'),W=document.createElement('div');d.className='nw'+(newSel?'':' off');d.inert=!newSel;W.className='wr';d.append(W);whoRow(W);d.append(btn('1층부터<small>하던 판은 끝나요</small>',first,'hf'),btn('층 고르기',()=>{pickF=1;show()},'hf'),devB('hf dv'));$('acts').append(d)}} /* 이어서 하기는 제자리에 두고 새로 시작에 대한 것만 아래에 펼친다(사용자 의견, 2026-12-27). 접었을 때도 자리는 비워 둬서 배경과 버튼이 움직이지 않는다(사용자 의견, 2026-12-28) */
-  else{btn(`${o?'이어서 하기':'모험 시작'}<small>${esc(jo(WHO[mate()],'을','를'))} 구하러 가자!${o?' ('+FL[o].n+'층부터)':''}</small>`,()=>play(o,0,0),'go');if(o)btn('처음부터',first,'ed hf');btn('층 고르기',()=>{pickF=1;show()},'ed hf');devB('ed hf dv');rec2()}}
+  else{btn(o?'새로 시작<small>1층부터, 점수는 0부터</small>':`모험 시작<small>${esc(jo(WHO[mate()],'을','를'))} 구하러 가자!</small>`,o?first:()=>play(0),'go'); /* 끝난 판 뒤에는 이어서 하기가 없다: 이름을 남기면 그 판은 끝(사용자 의견, 2026-12-28). 가 본 층은 층 고르기로 간다 */btn('층 고르기',()=>{pickF=1;show()},'ed hf');devB('ed hf dv');rec2()}}
  if(m==='pause'){set('잠깐 쉬는 중','');restCard(n);btn('계속하기',()=>play(fl,1),'go');btn('이 층 처음부터',()=>play(fl,0,1));if(DEV){btn(L.arena?'테스트: 보스 앞으로':'테스트: 끝 앞으로',()=>{cpI=L.cp.length-1;hearts=3;load(fl,1);dbg=1;run.dbg=1;play(fl,1)},'ts');if(fl<FL.length-1)btn('테스트: '+FL[fl+1].n+'층으로',()=>{run.dbg=1;play(fl+1,0,1)},'ts')} /* ?preview 전용 점검 도구 */btn('처음 화면',home)}
  if(m==='over'){P.classList.add('over');if(said||bye)P.classList.add('sd');set('','');overCard(n,tOut?'시간 초과! 오늘도 야근':'앗, 오늘도 야근이에요','야근<br>확정'); // 죽으면 계속할지 여기까지 할지 먼저 고르고, 여기까지일 때만 이름을 남긴다. 남기면 그 판은 끝나고 다음은 새 판(사용자 결정, 2026-12-26)
    if(said){nameBox();btn('새로 도전하기<small>'+esc(fname(fl))+'부터, 점수는 0부터</small>',()=>play(fl),'go');btn('처음으로 돌아가기<small>캐릭터·층 다시 고르기</small>',home,'back')}
