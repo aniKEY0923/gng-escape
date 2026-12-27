@@ -309,8 +309,12 @@ const z=cfg.z[g]||1,sm=small(im)&&g!=='_';h=sm?im.height*PX*z:h*z;const w=h*im.w
  else{c.imageSmoothingEnabled=im.height>160;c.drawImage(im,-w/2,-h,w,h)}c.restore()};
 
 /* ========== 소리 ========== */
-let ac,master,nextNote=0,noteI=0;
-const audio=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=save.mute?0:.5;master.connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}};
+let ac,master,nextNote=0,noteI=0,acBad=0,acBack=0,acOn=0,acT=-1,acW=0,acM=0;
+/* 게임 중간에 소리가 끊기던 문제(사용자 제보, 2026-12-27): 아이폰 사파리는 다른 앱을 다녀오거나 알림·전화가 오면 소리 장치가 멈추고, 켜져 있다고 하면서 시계(currentTime)만 멈추기도 한다.
+ acWatch()가 0.8초 넘게 멈춘 것을 알아채 다시 켜 보고(acBad), 그래도 안 되면 다음 터치 때 소리 장치를 새로 만든다. 다른 앱에서 돌아온 뒤(acBack)에는 첫 터치에 새로 만든다. */
+const acNew=()=>{const o=ac;ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=save.mute?0:.5;master.connect(ac.destination);acBad=acBack=0;acT=-1;acM=acW=performance.now();nextNote=0;if(o){EG=null;if(EO)EO=.05;o.close().catch(()=>{})}};
+const audio=e=>{try{if(!ac||e?.isTrusted&&(acBad||acBack&&!endT)&&performance.now()-acM>1500)acNew();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}};
+const acWatch=(now,gap)=>{if(!ac)return;const run=ac.state==='running';if(run)acOn=1;if(run&&ac.currentTime!==acT){acT=ac.currentTime;acW=now;acBad=0}else if(!acOn||document.hidden||gap>300)acW=now;else if(now-acW>800){acBad=1;acW=now;const c=ac;(run?c.suspend().then(()=>c.resume()):c.resume()).catch(()=>{})}};
 const tone=(f,t,d,type='square',v=.12,to,out=master)=>{if(!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),s=t||ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(out);o.start(s);o.stop(s+d)};
 const seq=(a,step,type,v)=>{if(ac)a.forEach((f,i)=>tone(f,ac.currentTime+i*step,step*1.8,type,v))};
 /* 점수 올라가는 소리: 0.1초마다 한 음씩 도미솔도 → 파라도파 → 솔시레솔로 올라가 "짠!"(도 화음)으로 끝난다. 화면 프레임이 아니라 소리 시계에 미리 적어 두어 폰에서도 박자가 안 흔들린다.
@@ -1595,7 +1599,7 @@ $('pau').onclick=pause;
 const sndIcon=()=>{$('wave').style.display=save.mute?'none':'';$('slash').style.display=save.mute?'':'none'}; // 무음이면 스피커에 빗금(사용자 요청, 2026-12-22)
 const boop=()=>{const go=()=>{tone(520,0,.11,'square',.09,1300);tone(1300,ac.currentTime+.08,.12,'triangle',.08,1900)};if(!ac)return;ac.state==='running'?go():ac.resume().then(go).catch(()=>{})}; // 소리를 켤 때 "뿅"
 const mute=()=>{audio();save.mute=!save.mute;if(master)master.gain.value=save.mute?0:.5;sndIcon();if(!save.mute)boop();store()};$('snd').onclick=mute;sndIcon();
-addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(acOn){acBack=1;audio()}});
 
 /* ========== 입력 ========== */
 { // 폰 버튼을 도트로 그린다(사용자 의견, 2026-12-22: 점프 버튼이 임시 같다). 점 하나 = 2px. 눌린 그림은 윗면이 내려간다
@@ -1629,7 +1633,7 @@ addEventListener('blur',()=>{dir(0,0);press(0)});
 /* ========== 실행 ========== */
 let last=0,acc=0;
 const tick=()=>{if(mode==='play'){step();if(mode==='play')princessStep()}else{t++;if(mode==='title')demoStep();else if(mode==='end'&&princess){p.vx=0;p.vy=min(p.vy+.5,9);const r=move(p);p.g=r.down?1:0;if(r.down)p.vy=0;joy(t);for(let i=parts.length;i--;){const w=parts[i];w.x+=w.vx;w.y+=w.vy;w.vy+=.16;w.a-=.028;if(w.a<=0)parts.splice(i,1)}}}};
-function loop(now){requestAnimationFrame(loop);if(window.__hold)return;acc+=min(90,now-last);last=now;while(acc>=16.6){acc-=16.667;tick()}music();if(!ALB)draw()}
+function loop(now){requestAnimationFrame(loop);if(window.__hold)return;acWatch(now,now-last);acc+=min(90,now-last);last=now;while(acc>=16.6){acc-=16.667;tick()}music();if(!ALB)draw()}
 const ro=new ResizeObserver(()=>{size();draw()});
 size();ro.observe($('view'));audio(); // 소리 자동 재생을 허용한 브라우저에서는 바로 시작
 const start=d=>{if(d&&d.stage!=null&&d.on){load(d.stage);coins=d.coins|0;cpI=d.cp;got=d.got||{};load(fl,1);mode='pause'}show();requestAnimationFrame(n=>{last=n;loop(n)});
