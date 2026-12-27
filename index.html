@@ -588,11 +588,11 @@ function spawn(){const q=L.cp[cpI],ox=p?p.x:0;p={x:q?q.x:2*T,y:(q?q.y:11*T)-28,w
 const puff=(x,y,n,col,sp=3,r=4)=>{for(let i=0;i<n;i++)parts.push({x,y,vx:(random()-.5)*sp*2,vy:-random()*sp*1.4,r:r*(.5+random()*.8),a:1,col})};
 const pop=(x,y,s)=>pops.push({x,y,s,a:60});
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-function hurt(){if(p.inv>0||p.pow>0||clearT||endT)return;hearts--;p.inv=100;p.vy=-6;p.vx=-p.f*4;shake=8;sfx.hurt();puff(p.x+9,p.y+14,8,'#ffc928');if(hearts<=0)over()}
+function hurt(){if(p.inv>0||p.pow>0||clearT||endT)return;if(boss?.dr){boss.dr=0;puff(boss.dx,176,10,'#5fe0d4');pop(boss.dx,160,'앗, 깨졌어요!')}hearts--;p.inv=100;p.vy=-6;p.vx=-p.f*4;shake=8;sfx.hurt();puff(p.x+9,p.y+14,8,'#ffc928');if(hearts<=0)over()}
 function over(tu){if(mode==='over')return;hearts=0;bye=0;tOut=tu?1:0;netSync();mode='over';show()}
 function timeUp(){if(clearT||endT)return;shake=10;sfx.hurt();puff(p.x+9,p.y+14,10,'#ff8a7f');pop(p.x+9,p.y-12,'퇴근 시간 끝!');over(1)} // 제한 시간이 다 되면 죽는다(사용자 요청, 2026-12-21)
 const retry=()=>{hearts=3;said=0;const f=min(frames,(L.lim-90)*60),q=f<frames;if(q)tf=1;load(fl,1);frames=f;play(fl,1);if(q)pops.push({x:max(p.x+9,cam+140),y:p.y-40,s:'90초 충전! 시간 보너스는 없어요',a:150})},prize=(e,n)=>{if(mob.has(e.i))return;mob.add(e.i);coins+=n;fill(n);pop(e.x+12,e.y-(n>2?8:0),n>2?'한 입만! +'+n:'+'+n)}; // 다시 도전: 시간은 되돌리지 않고(모은 하트·열쇠는 남으니 되돌리면 일부러 죽어 시간 보너스를 다시 받을 수 있다), 90초보다 적게 남았으면 90초로 채운다(30초로는 12·16·20층 보스를 이길 수 없어서 2026-12-26에 늘림)
-const drink=(x,y)=>{p.pow=300;sfx.sun();puff(x,y+16,14,'#ffd23a',4,4);pop(x,y,'카페인 풀충전!')};
+const drink=(x,y,n=300)=>{p.pow=n;sfx.sun();puff(x,y+16,14,'#ffd23a',4,4);pop(x,y,'카페인 풀충전!')};
 function giveCoin(x,y){coins++;sfx.coin();puff(x,y,4,'#7fe6dc',2,3);fill(1)}
 const fill=n=>{gauge=min(GN,gauge+n)}; // 가득 찬 게이지는 체력이 깎이면(무적이 끝난 뒤) 1칸으로 바뀐다. step()
 const mmss=f=>{const s=floor(f/60);return floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -725,7 +725,7 @@ function step(){
  if(mode!=='play')return;
  for(const q of L.cp)if(!q.on&&abs(p.x-q.x)<22&&abs(p.y+28-q.y)<90){q.on=true;cpI=L.cp.indexOf(q);cpF=frames;sfx.cp();puff(q.x,q.y-60,12,'#ffc928');pop(q.x,q.y-70,'여기부터 다시!')}
  /* 사탕 */
- for(let i=items.length;i--;){const q=items[i];q.vy=min(q.vy+.35,6);if(q.top!=null&&q.y>q.top)q.vx*=.88;const z=move(q);if(z.down){q.vy=0;if(q.top!=null&&q.y>q.top)q.vx=0}if(hit(p,q)){if(q.k==='drink'){items.splice(i,1);drink(q.x+10,q.y);continue}
+ for(let i=items.length;i--;){const q=items[i];if(q.l&&!--q.l){puff(q.x+10,q.y+10,8,'#5fe0d4');items.splice(i,1);continue}q.vy=min(q.vy+.35,6);if(q.top!=null&&q.y>q.top)q.vx*=.88;const z=move(q);if(z.down){q.vy=0;if(q.top!=null&&q.y>q.top)q.vx=0}if(hit(p,q)){if(q.k==='drink'){items.splice(i,1);drink(q.x+10,q.y,q.pw);continue}
    if(hearts>=3){if(!q.told){q.told=1;pop(q.x+10,q.y,'체력이 가득해요')}} // 가득 차면 먹지 않고 남겨 둔다
    else{items.splice(i,1);sfx.candy();if(q.k==='ramen'){hearts=3;pop(q.x+10,q.y,'야근엔 역시 컵라면!')}else{hearts++;pop(q.x+10,q.y,'체력 +1')}}}else if(q.y>600)items.splice(i,1)}
  /* 몬스터: j 젤리, f 개구리, b 번개구름, u 밤송이(밟기 불가) */
@@ -802,7 +802,7 @@ function bossStep(){
  if(!hit(p,{x:B.x+10,y:B.y+10,w:B.w-20,h:B.h-10}))return;
  const top=p.vy>0&&p.y+p.h-B.y<34;
  if(B.st==='stun'){if(top){B.hp--;B.fl=30;p.vy=-11;p.gl=GL();B.n=0;sfx.stomp();shake=10;puff(B.x+56,B.y,18,'#ffc928',6,6);
-   if(B.hp<=0){if(princess)rec();B.st='die';B.sn=0;bolts=[];waves=[];shots=[];tasks=[];piles=[];for(const q of orgs)orgSet(q,'#');orgs=[];L.en=[];p.inv=999}else{B.st='hit';if(S.ph)tasks=[];if(S.hp>4&&B.hp===4)items.push({k:'coffee',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(B.hp===2)items.push({k:'ramen',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(S.dk?.includes(B.hp))items.push({k:'drink',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(S.org&&B.hp===1)L.en.push({k:'j',x:b-70,y:G-60,w:24,h:24,vx:-1,vy:0,s:0,dead:0})}}}
+   if(B.hp<=0){if(princess)rec();B.st='die';B.sn=0;bolts=[];waves=[];shots=[];tasks=[];piles=[];for(const q of orgs)orgSet(q,'#');orgs=[];L.en=[];p.inv=999}else{B.st='hit';if(S.ph)tasks=[];if(S.hp>4&&B.hp===4)items.push({k:'coffee',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(B.hp===2)items.push({k:'ramen',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(S.org&&B.hp===1)L.en.push({k:'j',x:b-70,y:G-60,w:24,h:24,vx:-1,vy:0,s:0,dead:0})}}}
  else if(top&&(sr||B.st!=='slam'))p.vy=-8;else if(B.st!=='hit')hurt();
 }
 /* 결재하는 상사(북팀장, 북부장): 반려 도장을 떨어뜨리고, 내려찍으며 긴급 업무 메일을 보낸다. 내려찍은 뒤 잠깐 어지러워한다.
@@ -813,13 +813,15 @@ function stampAI(B,S,a,b,G,fast){
  else if(B.st==='fly'){
   const X=(a+b)/2-56+sin(t*.02*(1+fast*.12))*S.amp;B.x+=clamp(X-B.x,-4,4);B.y+=(fly+sin(t*.07)*8-B.y)*.08;
   const gap=S.gap-fast*6;
+  /* 북대표 드링크는 거저 주지 않는다: 공중에 걸려 있다가, 이번 "전 직원 야근"을 한 번도 안 맞고 피하면 떨어진다. 공격이 끝난 뒤에 나오고 무적도 2.5초라 도장을 무시하는 데는 못 쓴다(사용자 의견, 2026-12-27: 레이저 기믹이 무력화된다) */
+  if(B.n===1&&S.dk?.includes(B.hp)&&B.gd!==B.hp){B.dr=1;B.dx=(a+b)/2}
   if(S.rain){if(B.n%gap===30&&B.c<S.n){B.c++;const o=a+24+random()*50,d=S.mid?0:random()<.5?1:-1;sweep(o,b,88,S.warn,7,d);if(S.alt)sweep(o-44>a+12?o-44:o+44,b,88,S.warn,7,d,48)}} // 전 직원 야근. alt면 방금 도장이 찍힌 자리가 다음 안전한 자리
   else if(B.n%gap===gap-1&&B.c<S.n){B.c++;bolt(clamp(p.x+9+p.vx*14,a+16,b-16),G,(S.warn||60)-fast*3);if(S.two&&fast>1)bolt(clamp(p.x+9+(p.x<(a+b)/2?120:-120),a+16,b-16),G,62)}
   if(S.pile&&B.n%gap===(gap>>1)&&B.c<S.pile){let X=clamp(p.x+9,a+40,b-40);for(const q of piles)if(abs(q.x-X)<80)X=q.x+(q.x>(a+b)/2?-90:90);piles.push({x:X,n:0,st:0,life:B.c?330:S.plf})} // 첫 탑은 먼저 쓰러지고, 마지막 탑은 내려찍기 유인용으로 남는다
   if(S.org&&B.n%gap===(gap>>1)&&B.c<(fast>1?2:1)){let i=ORG.findIndex(q=>p.x+9<a+(q[1]+1)*T);if(i<0)i=4;if(orgs.some(q=>abs(q.i-i)<2))i=(i+2)%5;if(!orgs.some(q=>abs(q.i-i)<2))orgs.push({i,x0:floor(a/T)+ORG[i][0],x1:floor(a/T)+ORG[i][1],n:0,st:0,life:fast>1&&!B.c?150:300})}
   if(S.thr&&B.n%gap===(gap>>1)&&B.c<S.n&&(S.thr>1?B.c<S.thr:B.c%2)){const dx=p.x+9-B.x-56,dy=p.y+10-B.y-50,d=Math.hypot(dx,dy)||1;shots.push({x:B.x+56,y:B.y+50,vx:dx/d*S.v,vy:dy/d*S.v,n:0});sfx.open()}
   if(B.c>=S.n&&B.n>gap*S.n+(S.rain?0:60)){B.st='aim';B.n=0;B.c=0;B.sl=0}
- }else if(B.st==='aim'){const X=clamp(p.x+9-56,a+6,b-118);B.x+=clamp(X-B.x,-5,5);B.y+=((stage===1?2.1:1.2)*T-B.y)*.12;if(B.n>66-fast*4){B.st='slam';B.n=0;B.vy=0}}
+ }else if(B.st==='aim'){if(B.dr&&!bolts.length){B.dr=0;B.gd=B.hp;items.push({k:'drink',x:B.dx-10,y:156,w:20,h:20,vx:0,vy:0,l:200,pw:150});sfx.sun();pop(B.dx,150,'잘 피했어요!')}const X=clamp(p.x+9-56,a+6,b-118);B.x+=clamp(X-B.x,-5,5);B.y+=((stage===1?2.1:1.2)*T-B.y)*.12;if(B.n>66-fast*4){B.st='slam';B.n=0;B.vy=0}}
  else if(B.st==='slam'){if(B.n>14){B.vy+=1;B.y+=min(B.vy,14)}if(B.y+B.h>=G){B.y=G-B.h;B.sl++;B.st=B.sl<S.slams?'aim':'stun';B.n=0;shake=16;sfx.slam();puff(B.x+56,G,22,'#fff6dc',6,6);
    const Q=piles.filter(q=>q.st===1&&abs(q.x-B.x-56)<70);if(Q.length){for(const q of Q){scatter(q.x,G-40);piles.splice(piles.indexOf(q),1)}B.n=-80;pop(B.x+56,B.y-14,'서류에 파묻혔어요!')} // 서류탑으로 유인하면 메일이 안 나오고 더 오래 어지러워한다
    else{const O=orgs.find(q=>q.st===1&&B.x+56>q.x0*T-10&&B.x+56<(q.x1+1)*T+10);if(O){B.y=G-B.h+32;B.n=-80;pop(B.x+56,B.y-14,'본인 자리도 없앴어요!')} // 없앤 자리로 유인했을 때만 빠진다. 2026-12-25에 늘 스스로 빠지게 바꿨다가 앞 층보다 쉽다는 사용자 의견으로 되돌림(2026-12-26)
@@ -1350,14 +1352,14 @@ function scene(){
  for(const m of L.mv)if(m.car===1)for(const x of[m.a,m.a+m.sp]){if(x>cam+vw||x+m.w+20<cam)continue;const y=m.by+34;rr(x-8,y-58,m.w+20,58,2,'#434c68');rr(x-2,y-46,m.w+8,46,0,'#2b3350');for(let j=0;j<5;j++)rr(x-2,y-44+j*9,m.w+8,3,0,'#4a5880');for(let j=0;j<8;j++)rr(x-8+j*(m.w+20)/8,y-58,(m.w+20)/16,8,0,'#ffc928');ci(x+m.w/2+2,y-64,5,t%30<15?'#ff8a2a':'#a8552a')} // 주차 문
  if(endT)for(let i=0;i<16;i++){const u=(t*.005+hash(i))%1;c.globalAlpha=min(1,endT/60)*sin(u*Math.PI);heart(cam+hash(i*3)*vw+sin(u*9+i)*12,11*T-u*330,6+hash(i+5)*9,['#5fe0d4','#ff6f9c','#fff6dc'][i%3])}c.globalAlpha=1; // 하트는 캐릭터 뒤에서, 결과 화면에서도 계속 떠오른다
  if(princess)cage(princess);
- for(const q of items)pix(q.k,q.x+10,q.y+20+sin(t*.1)*2);
+ for(const q of items)if(!(q.l<60&&q.l%8<4))pix(q.k,q.x+10,q.y+20+sin(t*.1)*2);
  for(const e of L.en)if(!(e.pp&&!e.dead)&&e.x>cam-60&&e.x<cam+vw+60){foe(e);if(p.fv>0&&!e.dead&&e.k!=='x')pix(['rice','soup','pudding'][floor(e.bx/T)%3],e.x+12,e.y-2+sin(t*.4)*2)}
  for(const b of bolts){if(b.t<0)continue;if(b.t<b.warn){c.globalAlpha=.2+.16*sin(b.t*.6);c.fillStyle='#ff5a4f';c.fillRect(b.x-20,camY,40,b.y-camY);c.globalAlpha=1;el(b.x,b.y,24,4,'#e8483f');if(b.warn-b.t<7){const y=b.y-(b.warn-b.t)*60;rr(b.x-21,y-26,42,26,3,'#e8483f')}}
   else{const u=b.t-b.warn,y=b.y-(u>14?(u-14)*16:0);rr(b.x-7,camY,14,y-camY-30,0,'#6b3328');rr(b.x-4,camY,4,y-camY-30,0,'#a8643a');rr(b.x-14,y-46,28,18,5,'#a8643a');rr(b.x-22,y-30,44,30,3,'#8f1f30');rr(b.x-20,y-28,40,22,2,'#e8483f');{const g=L.tag||bs()?.tag||'반려';label(g,b.x,y-11,g.length>2?13:15,'#fff','center')}el(b.x,b.y,30,5,'#fff6dc')}}
  for(const q of shots){c.save();c.translate(q.x,q.y);if(q.box){rr(-11,-11,22,22,1,'#1d1233');rr(-9,-9,18,18,0,'#d9a869');rr(-2,-9,4,18,0,'#fff0c8');rr(3,2,4,4,0,'#e8483f');c.restore();continue}c.rotate(q.n*.12);rr(-8,-10,17,21,0,'#e8483f');rr(-7,-9,15,19,0,'#fff');for(let i=0;i<3;i++)rr(-5,-6+i*4,10,1.8,0,'#8a93a8');c.restore()}
  if(!one('urgent'))for(const w of waves){po('#ffc928',w.x-12,w.y,w.x-6,w.y-14,w.x,w.y-7,w.x+3,w.y-22,w.x+12,w.y);po('#fff6dc',w.x-5,w.y,w.x+2,w.y-12,w.x+6,w.y)} // 긴급 업무 그림이 없을 때만 옛 충격파
  if(boss){if(boss.st==='aim'||boss.st==='slam'){c.globalAlpha=.35;el(boss.x+56,11*T,50,7,'#150b28');c.globalAlpha=1}king(boss.x+56,boss.y+76,boss,t)}
- for(const q of orgs)orgDraw(q);for(const q of piles)pileDraw(q);for(const q of tasks)taskDraw(q);if(boss){bossTalk(boss);bossEdge(boss)}
+ for(const q of orgs)orgDraw(q);for(const q of piles)pileDraw(q);for(const q of tasks)taskDraw(q);if(boss?.dr){const x=boss.dx=clamp((L.arena[0]+L.arena[1])/2,cam+92,cam+vw-92),y=178+floor(sin(t*.06)*2)*2;rr(x-86,y-26,172,54,0,'#5fe0d4');rr(x-83,y-23,166,48,0,'#241a2e');pix('drink',x-58,y+16);label('안 맞고 피하면',x+20,y-3,16,'#fff6dc','center');label('드링크!',x+20,y+18,16,'#ffd23a','center')}if(boss){bossTalk(boss);bossEdge(boss)}
  if(p.pow>0&&!(p.pow<60&&p.pow%8<4)){ // 무적: 캐릭터 뒤로 일렁이는 불꽃
   const fx=p.x+9,fy=p.y+p.h+2,fire=(x,h,w,col)=>po(col,x-w,fy,x-w*.7,fy-h*.45,x,fy-h,x+w*.7,fy-h*.45,x+w,fy);
   c.globalAlpha=.3;ci(fx,fy-22,34,'#ff8a2a');c.globalAlpha=1;
