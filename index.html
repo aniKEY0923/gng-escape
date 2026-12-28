@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>@font-face{font-family:Galmuri11;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2) format("woff2");font-display:swap}@font-face{font-family:Galmuri14;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri14.woff2) format("woff2");font-display:swap}/* 엔딩 서비스컷(사용자가 GPT와 만든 그림, 2026-12-25) */
 /* 2026-12-26 다시 만듦: 한 장씩 크게, 엔딩곡 마디에 맞춰 넘어가고, 마지막에 네 장이 앨범으로 펼쳐진다 */
-#album{--S:min(94vw,64vh);--w:0px;position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(4vh,30px);background:#8a3350;color:#fff6dc;font-family:Galmuri11,sans-serif;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;transition:background-color .9s,opacity .35s}
+#album{--S:min(94vw,64vh);--w:0px;position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(4vh,30px);background:#1a1230;color:#fff6dc;font-family:Galmuri11,sans-serif;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;transition:opacity .35s}#album>u{position:absolute;inset:0;z-index:-1;background:#8a3350;transition:background-color .9s} /* 바뀌는 배경색은 안쪽 판에만: 아이폰 사파리가 바깥 상자의 첫 색으로 위아래 막대를 칠해 붉게 남았다(2026-12-29) */
 #album.out{opacity:0;pointer-events:none}
 #album .pics{position:relative;width:var(--S);height:var(--S)}
 #album .ph{position:absolute;inset:0;overflow:hidden;opacity:0;box-shadow:0 0 0 0 #fff6dc,0 0 0 0 #0d0820;transition:opacity .35s,transform .75s cubic-bezier(.3,1.25,.5,1),box-shadow .5s,z-index 0s .6s}
@@ -16,7 +16,7 @@
 #album img,#album canvas{position:absolute;inset:0;width:100%;height:100%}#album canvas{image-rendering:pixelated}
 @keyframes kb0{from{transform:scale(1.16)}}@keyframes kb1{from{transform:scale(1.1) translateX(4%)}}@keyframes kb2{from{transform:scale(1.22) translate(7%,-3%)}}@keyframes kb3{from{transform:scale(1.2) translateY(7%)}}
 #album.fin .ph{transform:translate(calc(var(--S)*var(--x)),calc(var(--S)*var(--y))) rotate(var(--r)) scale(.465);box-shadow:0 0 0 12px #fff6dc,0 14px 0 12px #0d0820}
-#album em{font-style:normal;font-size:clamp(15px,min(2.4vh,4.2vw),22px);line-height:1.4;margin-top:calc(min(4vh,30px)*-.6);opacity:0;transition:opacity .6s}#album.say em{opacity:1;transition-delay:calc(var(--d,.17s)*13 + .5s)}
+#album em{font-style:normal;font-size:clamp(15px,min(2.4vh,4.2vw),22px);line-height:1.4;margin-top:calc(min(4vh,30px)*-.6);white-space:pre}#album em span{display:inline-block;opacity:0}#album.say em span{opacity:1;animation:ltr .4s calc(var(--d,.17s)*13 + .25s + var(--i)*var(--d,.17s)*.32) cubic-bezier(.3,1.5,.5,1) both,wav2 2.2s calc(var(--d,.17s)*20 + 1.1s + var(--i)*.06s) ease-in-out infinite}#album em svg{display:block;height:1.15em;margin:0 0 -.2em .25em;shape-rendering:crispEdges}@keyframes wav2{0%,30%,100%{transform:none}14%{transform:translateY(-5px)}} /* 아랫줄도 한 글자씩 톡톡, 이어서 물결(사용자 요청, 2026-12-29) */
 #album b{font-size:clamp(20px,min(4.6vh,6.4vw),40px);line-height:1.3;font-weight:400;color:#ffe28a;white-space:pre;transition:opacity .25s}
 #album b span{display:inline-block;opacity:0}#album.say b span{opacity:1;animation:ltr .5s calc(var(--i)*var(--d,.17s)) cubic-bezier(.3,1.5,.5,1) both,wav 2.2s calc(var(--d,.17s)*9 + .9s + var(--i)*.09s) ease-in-out infinite} /* 한 글자씩 튀어나오고 물결친다(사용자 요청, 2026-12-26) */
 #album.say b .go2{animation-name:ltr2,wav}
@@ -296,7 +296,7 @@ const SLOTS=[...Object.keys(WHO).map(w=>[WHO[w],w,[['idle','대기'],['run1','�
  ['몬스터','foe',[['j','서류 뭉치'],['f','전화기'],['b','메일 폭탄'],['u','압정뭉치'],['d','스테이플러'],['x','가위'],['v','뚫어뻥'],['n','보안 드론'],['pin','뒤집힌 압정'],['task','떠넘긴 일감']]],
  ['아이템','item',[['coin','야근수당'],['key','숨은 아이템'],['coffee','커피'],['ramen','컵라면'],['drink','에너지드링크']]],
  ['배경','bg',[['title','첫 화면'],['0','1~4층'],['1','5~8층'],['2','9~12층'],['3','13~16층'],['4','17~20층']]]];
-const TX={title:['게임 제목','굿앤그컴퍼니'],intro:['첫 화면 이야기','악독한 굿앤그컴퍼니가\n{상대를} 야근지옥에 가뒀어요.\n밀린 야근수당을 챙겨 퇴근시키러 가요!'],boss3:['1번 보스 이름','북대리'],boss0:['2번 보스 이름','북팀장'],boss1:['3번 보스 이름','북부장'],boss4:['4번 보스 이름','북본부장'],boss:['5번 보스 이름','북대표'],s1:['8층 이름','팀장실'],s2:['12층 이름','부장실'],item:['숨은 아이템 이름','열쇠'],bubble:['구출된 친구의 말','드디어 퇴근이다!'],endT:['엔딩 제목','퇴근 성공!'],endM:['엔딩 메시지','{상대와} 함께 회사를 탈출했어요.'],endA:['앨범 첫 줄','{상대와} 무사히 퇴근했어요!'],endB:['앨범 둘째 줄','I LOVE MY JOB, 하지만 휴식도 소중해요.']};
+const TX={title:['게임 제목','굿앤그컴퍼니'],intro:['첫 화면 이야기','악독한 굿앤그컴퍼니가\n{상대를} 야근지옥에 가뒀어요.\n밀린 야근수당을 챙겨 퇴근시키러 가요!'],boss3:['1번 보스 이름','북대리'],boss0:['2번 보스 이름','북팀장'],boss1:['3번 보스 이름','북부장'],boss4:['4번 보스 이름','북본부장'],boss:['5번 보스 이름','북대표'],s1:['8층 이름','팀장실'],s2:['12층 이름','부장실'],item:['숨은 아이템 이름','열쇠'],bubble:['구출된 친구의 말','드디어 퇴근이다!'],endT:['엔딩 제목','퇴근 성공!'],endM:['엔딩 메시지','{상대와} 함께 회사를 탈출했어요.'],endA:['앨범 첫 줄','{상대와} 무사히 퇴근했어요!'],endB:['앨범 둘째 줄','I LOVE MY JOB! 하지만 휴식도 소중해요💕']};
 let artOn=0; // 기본 그림을 다 받았는지(최대 12초). 그 전에는 코드로 그린 임시 캐릭터를 그리지 않는다(새로고침할 때 흰 캐릭터가 잠깐 보인다는 사용자 의견, 2026-12-23)
 const IMG={},SRC={},ART={};let cfg={t:{},z:{}}; // IMG: 이 기기에서 바꾼 그림, ART: art/ 폴더 기본 그림
 /* art/ 폴더 기본 그림. 파일을 넣고 이름을 여기에 적으면 모든 사람에게 보인다 */
@@ -521,7 +521,7 @@ function build(n){
   s(181,10,'J');s(184,4,'=====');s(184,3,'ooooo');s(191,3,'S');e('d',186);lz(185,110);lz(189,30);cb(192);s(195,10,'ooo');lz(200,75);gt(208);
  }else if(n==='f7'){ // 7층: 미끄러운 바닥. 레이저는 서버실이 6층이던 때 섞어 둔 것이라 뺐다(사용자 의견, 2026-12-28)
   g(0,38);sg(4,'물걸레질한 바닥은 미끄러워요');wt(8,22);s(10,10,'oooooo');s(26,7,'?c?');e('j',28);wt(31,38);s(39,8,'ooo');
-  g(42,64);cp(44);wt(46,58);s(51,10,'^');s(50,7,'ooo');s(56,7,'c?c');e('v',61,10,53);s(60,4,'oooo');s(65,8,'ooo');g(69,73,9);wt(69,73,9);s(70,8,'ooo');g(77,81,8);wt(77,81,8);s(78,7,'ooo');g(85,89,7);wt(85,89,7);s(86,6,'ooo');s(87,3,'S');e('v',86.5,6);
+  g(42,64);cp(44);wt(46,58);s(51,10,'^');s(50,7,'ooo');s(56,7,'c?c');e('v',61,10,53);s(60,10,'ooo');s(65,8,'ooo');g(69,73,9);wt(69,73,9);s(70,8,'ooo');g(77,81,8);wt(77,81,8);s(78,7,'ooo');g(85,89,7);wt(85,89,7);s(86,6,'ooo');s(87,3,'S');e('v',87.6,6);
   g(93,118);cp(95);s(99,7,'?H?');e('u',102);wt(105,116);s(110,10,'^^');s(109,7,'oooo');bl(121,126,1,10);s(121,9,'oooooo');
   g(129,150);s(132,7,'c?c?');e('d',134);wt(140,150);s(144,10,'^');s(147,10,'ooo');mv(154,9,1.5,0);s(154,5,'S');
   g(158,213);cp(160);s(166,10,'J');s(169,4,'======');s(169,3,'oooooo');e('v',165);e('b',172,7);s(177,3,'S');wt(178,192);s(185,10,'^');s(184,7,'ooo');s(194,7,'?c?');e('d',198);gt(206);
@@ -586,7 +586,7 @@ const rdir=()=>floor(t/200)%2?1:-1,FV=480,mbit=x=>1<<floor(x/12); // 러닝머�
 const key={l:0,r:0,j:0};let jBuf=0;
 const at=(x,y)=>x<0||x>=L.W&&!endT?'#':y<0?(stage===1?'#':'.'):y>=H?'.':L.m[y][min(x,L.W-1)],solid=k=>k==='#'||k==='c'||k==='?'||k==='H'||k==='u'||k==='>'||k==='<'||k==='w'||k==='T'||k==='r',
  plat=(k,x)=>k==='P'&&lit(x)||k==='='||k==='~'||k==='A'&&!p.sw||k==='B'&&p.sw||k==='F'&&p.fv>0; // F는 점심시간에만. 위로만 막히는 발판. A, B는 점프할 때마다 번갈아 나타난다(p.sw)
-const msp=()=>[1,1.06,1.12,1.18,1.25][floor((FL[fl].n-1)/4)]; // 몬스터 걷는 속도: 네 층마다 조금씩 빨라진다(사용자 승인, 2026-12-23)
+const VQ=50;const msp=()=>[1,1.06,1.12,1.18,1.25][floor((FL[fl].n-1)/4)]; // 몬스터 걷는 속도: 네 층마다 조금씩 빨라진다(사용자 승인, 2026-12-23)
 function load(n,keep){
  fl=n;stage=FL[n].th;L=build(FL[n].m);parts=[];items=[];bolts=[];waves=[];shots=[];tasks=[];piles=[];orgs=[];beat=0;crumb={};pops=[];boss=null;princess=null;shake=0;sunny=0;clearT=0;endT=0;document.body.classList.remove('edn');endStop();
  if(!keep){got={};coins=0;cpI=-1;cpF=0;hearts=3;frames=0;banner=150;gauge=0;dbg=run.dev?1:0;tf=xt=0;mob=new Set()}
@@ -766,9 +766,9 @@ function step(){
   else if(e.k==='b'){e.x=e.bx+sin(e.s*.018)*70;e.y=e.by+sin(e.s*.05)*22;e.vx=cos(e.s*.018)}
   else{
    if(e.k==='f'){if(e.g&&e.s%75===0){e.vy=-8.2;e.vx=(p.x<e.x?-1:1)*1.7;e.g=0}if(e.g)e.vx*=.7}
-   if(e.k==='v'){ // 뚫어뻥(7층): 붙어 있다가(e.q 1~78) 뻥 뛰어오른다. 뛰는 동안은 밟아도 다치고, 바닥에 쩍 붙었을 때만 밟을 수 있다. 내려앉을 바닥이 없으면 제자리에서 뛴다(사용자 승인, 2026-12-28)
-    const near=abs(p.x-e.x);if(e.g){e.vx=0;e.q=(e.q||0)+1;if(e.q===1&&near<400&&e.s>5){tone(240,0,.08,'triangle',.2,80);puff(e.x+12,e.y+e.h,7,'#8ff5e4',3,3)}if(near>250)e.q=min(e.q,40);
-     if(e.q>78){const d=p.x<e.x?-1:1,X=e.x+d*92,Y=floor((e.y+e.h+6)/T),ok=X<=lim&&[X-4,X+28].every(q=>solid(at(floor(q/T),Y))&&!solid(at(floor(q/T),Y-1))&&at(floor(q/T),Y-1)!=='^');e.vx=ok?d*2.1:0;e.vy=-9.2;e.g=0;e.q=0;tone(170,0,.13,'square',.07,560);puff(e.x+12,e.y+e.h,6,'#fff6dc',3,3)}}}
+   if(e.k==='v'){ // 뚫어뻥(7층): 제자리에서 붙었다가(e.q 1~VQ) 약 6칸 높이로 뻥 뛴다. 밟으면 늘 다치니 높이 뜬 틈에 밑으로 지나간다(사용자 아이디어, 2026-12-29: 밟을 수 있으면 스테이플러와 같다). 붙어 있을 때 뛰어넘으려 하면 바로 솟는다
+    const near=abs(p.x-e.x);e.vx=0;if(e.g){e.q=(e.q||0)+1;if(e.q===1&&near<400&&e.s>5){tone(240,0,.08,'triangle',.2,80);puff(e.x+12,e.y+e.h,7,'#8ff5e4',3,3)}if(near<120&&!p.g&&e.q>4)e.q=max(e.q,VQ-6);
+     if(e.q>VQ){e.vy=-13;e.g=0;e.q=0;tone(170,0,.16,'square',.07,760);puff(e.x+12,e.y+e.h,8,'#fff6dc',3,3)}}}
    if(e.k==='d'){const dx=p.x-e.x;if(e.q>0){e.q--;if(e.q===70){e.vy=-5.2;e.vx=(dx<0?-1:1)*3.3;e.g=0;if(abs(dx)<400)sfx.box()}else if(e.q>70)e.vx=(dx<0?-1:1)*.01;else if(e.g)e.vx=(e.vx<0?-1:1)*.9*msp()}else if(e.g&&abs(dx)<165&&abs(p.y-e.y)<60)e.q=100} // 스테이플러: 가까이 가면 부르르 떨다가 달려들어 문다
    if('jud'.includes(e.k)&&abs(e.vx)<.5&&!(e.q>70))e.vx=(e.vx<0?-1:1)*(e.k==='u'?1.5:.9)*msp(); // 점심시간에 구덩이 끝에 몰려 멈춘 몬스터는 끝나면 다시 걷는다(굳는다는 사용자 제보, 2026-12-29)
    e.vy=min(e.vy+.42,8);
@@ -777,7 +777,7 @@ function step(){
   }
   if(hit(p,e)&&!p.deadT){
    if(p.pow>0){e.dead=1;e.vy=-5;sfx.stomp();prize(e,2);puff(e.x+12,e.y+12,9,'#ffd23a');continue} // 무적이면 닿기만 해도 처치
-   if(p.vy>.5&&p.y+p.h-e.y<16&&e.k!=='u'&&e.k!=='x'&&(e.k!=='v'||e.g)){e.dead=1;e.vy=0;e.fl=1;p.vy=key.j?-10.4:-7;p.gl=GL();sfx.stomp();if(e.k==='v'){p.vy=-14.6;p.spr=1;p.g=0;p.sq=-10;sfx.spring();pop(e.x+12,e.y-30,'뻥!')}/* 뚫어뻥은 밟으면 회전의자처럼 높이 솟는다: 밟아 없애기만 하면 스테이플러와 같다는 사용자 의견(2026-12-29) */prize(e,2);puff(e.x+12,e.y+12,9,{j:'#5fd3ff',f:'#ff8fb0',b:'#d9c8ff',d:'#ff6a5a',v:'#ff8b72'}[e.k])}
+   if(p.vy>.5&&p.y+p.h-e.y<16&&e.k!=='u'&&e.k!=='x'&&e.k!=='v'){e.dead=1;e.vy=0;e.fl=1;p.vy=key.j?-10.4:-7;p.gl=GL();sfx.stomp();prize(e,2);puff(e.x+12,e.y+12,9,{j:'#5fd3ff',f:'#ff8fb0',b:'#d9c8ff',d:'#ff6a5a',v:'#ff8b72'}[e.k])}
    else hurt();
   }
  }
@@ -942,14 +942,15 @@ function eFx(i,x,t){ // 그림 위의 작은 움직임. 좌표는 그림을 128�
   for(let j=0;j<3;j++){const u=(t*.3+j/3)%1,a=70+sin(u*6+j)*4,b=60-u*30,q=1-u;R('#ff8fc4',a-2,b,2,2,q);R('#ff8fc4',a+1,b,2,2,q);R('#ff8fc4',a-2,b+1,5,2,q);R('#ff8fc4',a-1,b+3,3,1,q);R('#ff8fc4',a,b+4,1,1,q)}}
  x.globalAlpha=1}
 let ALB=null;
+/* 도트 하트 두 개(이모지는 기기 그림체로 나와 혼자 튄다) */const HH2=(()=>{const H=['.hh.hh.','hwhhhhh','hhhhhhh','.hhhhh.','..hhh..','...h...'],K=['.h.h.','hhhhh','hhhhh','.hhh.','..h..'],R=(M,X,Y,f)=>M.map((r,j)=>[...r].map((q,i)=>q==='.'?'':`<rect x="${X+i}" y="${Y+j}" width="1" height="1" fill="${q==='w'?'#fff':f}"/>`).join('')).join('');return'<svg viewBox="0 0 13 11" aria-hidden="true">'+R(H,0,5,'#ff5fa8')+R(K,8,0,'#ff9ccc')+'</svg>'})();
 function album(done){
  const I=albumLoad(),A=document.createElement('div'),D=document.createElement('div'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;A.id='album';D.className='pics';
  const P=I.map((m,i)=>{const f=document.createElement('div'),w=document.createElement('div'),x=document.createElement('canvas');f.className='ph k'+i;x.width=x.height=128;for(const[k,v]of[['--x',i%2?.257:-.257],['--y',i>1?.257:-.257],['--k',(i-1.5)*.55],['--r',[-2,1.5,1.2,-1.5][i]+'deg']])f.style.setProperty(k,v);w.append(m,x);f.append(w);D.append(f);return{f,x:x.getContext('2d')}});
- A.append(D);A.insertAdjacentHTML('beforeend','<b></b><em></em><div class="ft"><small>그림을 누르면 크게 볼 수 있어요</small><button>처음 화면으로</button></div><i></i>');document.body.append(A);ALB=A;setTimeout(()=>A.querySelector('i').remove(),700);{let n=0;const W=tx('endA'),z=W.lastIndexOf(' '),b=A.querySelector('b');b.setAttribute('aria-label',W);[...W].forEach((q,i)=>{if(q===' ')return b.append(q);const e=document.createElement('span');e.ariaHidden='true';e.textContent=q;if(i>z)e.className='go2';e.style.setProperty('--i',n++);b.append(e)});A.querySelector('em').textContent=tx('endB')} // 앞은 톡톡, 마지막 낱말은 도장처럼 쾅. 문장은 사용자 요청(2026-12-29)
+ A.append(D);A.insertAdjacentHTML('beforeend','<u></u><b></b><em></em><div class="ft"><button>처음 화면으로</button></div><i></i>');document.body.append(A);ALB=A;const U=A.querySelector('u');setTimeout(()=>A.querySelector('i').remove(),700);for(const[g,k]of[['b','endA'],['em','endB']]){let n=0;const W=tx(k),z=g==='b'?W.lastIndexOf(' '):1e9,b=A.querySelector(g);b.setAttribute('role','text');b.setAttribute('aria-label',W);[...W].forEach((q,i)=>{if(q===' ')return b.append(q);const e=document.createElement('span');e.ariaHidden='true';if(q==='💕')e.innerHTML=HH2;else e.textContent=q;if(i>z)e.className='go2';e.style.setProperty('--i',n++);b.append(e)})} // 앞은 톡톡, 마지막 낱말은 도장처럼 쾅. 문장은 사용자 요청(2026-12-29)
  
  const snd=ac&&ac.state==='running',t0=performance.now();let n=0,t1=0;endMute();if(snd){EG=eOut();const s=ac.currentTime+.02;endSong(s,EG);EO=s+EB*6.5;EN=0}
- const fin=cut=>{t1=performance.now();P.forEach(q=>q.f.classList.add('on'));n=4;A.style.backgroundColor='#1a1230';if(cut&&!A.classList.contains('say'))A.style.setProperty('--d','.07s');A.classList.add('say','fin');if(cut&&snd){endMute();EG=eOut();const s=ac.currentTime+.03;endFinale(s,EG);EO=s+EB*1.5;EN=0}},
-  go=now=>{if(ALB!==A)return;const t=max(0,(now-t0)/1000);while(n<4&&!t1&&t>=n*EB){P[n].f.classList.add('on');A.style.backgroundColor=['#8a3350','#33285f','#43156b','#0f1c4d'][n];n++}if(t>=EB*4)A.classList.add('say');if(!t1&&t>=EB*5)fin();if(!calm)P.forEach((q,i)=>{if(i<n&&(t1||i>=n-2))eFx(i,q.x,t)});requestAnimationFrame(go)};
+ const fin=cut=>{t1=performance.now();P.forEach(q=>q.f.classList.add('on'));n=4;U.style.backgroundColor='#1a1230';if(cut&&!A.classList.contains('say'))A.style.setProperty('--d','.07s');A.classList.add('say','fin');if(cut&&snd){endMute();EG=eOut();const s=ac.currentTime+.03;endFinale(s,EG);EO=s+EB*1.5;EN=0}},
+  go=now=>{if(ALB!==A)return;const t=max(0,(now-t0)/1000);while(n<4&&!t1&&t>=n*EB){P[n].f.classList.add('on');U.style.backgroundColor=['#8a3350','#33285f','#43156b','#0f1c4d'][n];n++}if(t>=EB*4)A.classList.add('say');if(!t1&&t>=EB*5)fin();if(!calm)P.forEach((q,i)=>{if(i<n&&(t1||i>=n-2))eFx(i,q.x,t)});requestAnimationFrame(go)};
  const leave=()=>{removeEventListener('keydown',tap,true);ALB=null;A.classList.add('out');setTimeout(()=>A.remove(),400);done()},
   zoom=f=>{const b=D.querySelector('.big');b?.classList.remove('big');if(!b&&f)f.classList.add('big');A.classList.toggle('zoom',!b&&!!f);if(b||f)sfx.open()},
   tap=e=>{const K=e.type==='keydown';if(K&&!/^(Enter| |Escape|ArrowUp|z|x)$/i.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();const now=performance.now();if(e.repeat||now-t0<700)return;if(!t1)return fin(1);if(now-t1<600)return; // 뛰던 손가락에 바로 넘어가지 않게 0.7초는 무시
@@ -1055,7 +1056,7 @@ function king(x,y,B,tm,lv=bi().k){ // 회전의자를 탄 상사. 중앙/아래.
 }
 function foe(e){ // j 서류 뭉치, f 전화기, b 메일 폭탄, u 압정 공
  const x=e.x+12,y=e.y+e.h;c.save();c.translate(x,y);if(e.dead){if(e.fl)c.scale(1.35,.3);else c.scale(1,-1),c.translate(0,24);c.globalAlpha=clamp(1.2-e.dead/40,0,1)}
- if(e.k==='v'){const w=e.g&&e.q>54,im=one(!e.dead&&!e.g?'foe_v':!e.dead&&floor(e.q/(w?3:9))%2?'foe_v2':'foe_v1');if(w&&!e.dead)c.translate(sin(e.s*2)*1.5,0);if(im)blit(im,'foe',0,0,48);else{const k=e.g?14:11;rr(-4,-46,8,30,3,'#241831');rr(-2,-44,4,28,1,'#d9a869');po('#241831',-k-2,0,k+2,0,9,-22,-9,-22);po('#ef3546',-k,-2,k,-2,7,-20,-7,-20)}c.restore();return} // 뛰기 전 0.4초는 빠르게 떤다
+ if(e.k==='v'){const w=e.g&&e.q>VQ-24,im=one(!e.dead&&!e.g?'foe_v':!e.dead&&floor(e.q/(w?3:9))%2?'foe_v2':'foe_v1');if(w&&!e.dead)c.translate(sin(e.s*2)*1.5,0);if(im)blit(im,'foe',0,0,48);else{const k=e.g?14:11;rr(-4,-46,8,30,3,'#241831');rr(-2,-44,4,28,1,'#d9a869');po('#241831',-k-2,0,k+2,0,9,-22,-9,-22);po('#ef3546',-k,-2,k,-2,7,-20,-7,-20)}c.restore();return} // 뛰기 전 0.4초는 빠르게 떤다
  const d=e.vx<0?-1:1,q=sin(e.s*.16);{const im=one('foe_'+e.k);if(im){if(!e.dead){if(e.k==='d'&&e.q>70){c.translate(sin(e.s*2)*2,0);rr(-3,-50,6,10,0,'#ffc928');rr(-3,-38,6,4,0,'#ffc928')}else if(e.k==='b')c.translate(0,sin(e.s*.2)*2);else if(e.k==='j'&&q>0)c.translate(0,-2)}blit(im,'foe',0,0,32,e.k==='u'?(floor(e.x/14)%2?-1:1):d);c.restore();return}if(!artOn&&e.k!=='n'){c.restore();return}}
  if(e.k==='n'){const im=one(e.q>0&&t%6<3?'foe_nw':floor(t/3)%2?'foe_n2':'foe_n1');if(im){if(!(e.s<30)||e.q>0){rr(-9,-3,18,13,1,'#241831');rr(-7,-1,14,9,0,'#d9a869');rr(-1.5,-1,3,9,0,'#fff0c8')}blit(im,'foe',0,-2,32);c.restore();return} // 그림(지피티 A안, 사용자 선택, 2026-12-27). 아래는 그림을 못 불러왔을 때
    const w=e.q>0&&t%6<3,r=abs(sin(t*.9+e.bx));c.rotate(clamp(e.vx*.06,-.12,.12));for(const k of[-1,1]){ln('#1d1233',5,0,-16,k*19,-21);ln('#8a93a8',2.5,0,-16,k*19,-21);rr(k*19-12*r-1,-26,24*r+2,4,0,'#1d1233');rr(k*19-12*r,-25,24*r,2,0,'#c9d4ff')}rr(-13,-23,26,17,4,'#1d1233');rr(-11,-21,22,13,3,w?'#ffd23a':'#e8483f');rr(-11,-21,22,3,0,'#ff9a8a');ci(clamp((p.x-e.x)*.03,-3,3),-13,5,'#1d1233');ci(clamp((p.x-e.x)*.03,-3,3),-13,2.5,w?'#e8483f':'#7df0d0');if(!(e.s<30)||e.q>0){rr(-9,-7,18,13,1,'#1d1233');rr(-7,-5,14,9,0,'#d9a869');rr(-1.5,-5,3,9,0,'#fff0c8')}c.restore();return} // 보안 드론
