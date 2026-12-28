@@ -385,8 +385,8 @@ function endNote(n,s,out){const i=n%64,[b,...ch]=EC[i>>3],k=i%8;if(k===0)eBass(b
 function endMute(){if(EG){const g=EG,n=ac.currentTime;g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.12);setTimeout(()=>g.disconnect(),200);EG=null}}
 function endStop(){endMute();EO=0;EN=0}
 function music(){
- /* 첫 화면 곡은 1.2초 앞까지 예약한다: 퇴근 랭킹은 목록을 다시 그리느라 화면이 잠깐 멈출 수 있어서 0.18초 앞까지로는 음악이 끊겼다(사용자 제보, 2026-12-28). 첫 화면을 떠나면 예약해 둔 음표는 TG를 줄여 없앤다 */
- if(TG&&ac&&(mode!=='title'||endT)){const g=TG,n=ac.currentTime;TG=null;nextNote=0;g.gain.setValueAtTime(1,n);g.gain.linearRampToValueAtTime(0,n+.08);setTimeout(()=>g.disconnect(),200)}
+ /* 첫 화면 곡은 1.2초 앞까지 예약한다: 퇴근 랭킹은 목록을 다시 그리느라 화면이 잠깐 멈출 수 있어서 0.18초 앞까지로는 음악이 끊겼다(사용자 제보, 2026-12-28). 첫 화면을 떠나면 예약해 둔 음표는 TG를 줄여 없앤다. endT는 엔딩 뒤 첫 화면에서도 남아 있으니 여기서 보지 말 것(매 화면마다 곡을 다시 깔아 소음이 났다, 사용자 제보) */
+ if(TG&&ac&&mode!=='title'){const g=TG,n=ac.currentTime;TG=null;nextNote=0;g.gain.setValueAtTime(1,n);g.gain.linearRampToValueAtTime(0,n+.08);setTimeout(()=>g.disconnect(),200)}
  if(endT&&mode!=='title'){song=-1;endLoop();return} // 엔딩은 전용 곡
  const ti=mode==='title';if(!ac||ac.state!=='running'||mode!=='play'&&!ti||clearT&&!ti)return;const bo=!ti&&boss;if(bo&&bo.st==='die')return; // 보스가 쓰러지는 동안은 음악이 멎는다
  const pw=!ti&&!bo&&p?.pow>60; // 카페인 충전: 같은 곡이 1.5배 빨라지고 높은 멜로디와 북이 붙는다. 끝나기 1초 전에 돌아와 곧 끝남을 알린다. 보스전은 그대로(2026-12-28)
@@ -913,7 +913,7 @@ function joy(n,snd){ // 만나서 마주 보고 폴짝폴짝: 작게, 작게, �
 /* 엔딩 앨범(2026-12-26 다시 만듦. 전에는 작은 사진 네 장이 같은 간격으로 "떡 떡 떡" 떨어져 길고 밋밋하다는 사용자 의견).
  한 장씩 크게, 엔딩곡 한 마디(EB)마다 넘어가고 한강만 두 마디. 그 뒤 네 장이 앨범으로 펼쳐진다(약 9초).
  한 번 누르면 바로 앨범으로. 앨범에서는 그림을 누르면 크게 보이고, "결과 보기"로 넘어간다. 그림마다 도트 효과 eFx()를 128칸 격자로 덧그린다 */
-const EA=[1,2,3,4].map(i=>'art/ending'+i+'.webp'),EALT=['회사를 뛰쳐나오는 둘','편의점에서 먹는 컵라면','오락실','한강 벤치'];let EI=null;
+const EA=[1,2,3,4].map(i=>'art/ending'+i+'b.webp'),EALT=['회사를 뛰쳐나오는 둘','편의점에서 먹는 컵라면','오락실','한강 벤치'];let EI=null;
 const albumLoad=()=>EI??=EA.map((q,i)=>{const m=new Image();m.src=q;m.alt=EALT[i];return m});
 /* 만나서 뛰는 동안 나오는 버튼(사용자 요청, 2026-12-26). 누를 때까지 계속 뛰고, 누르면 다음 점프 꼭대기에서 앨범으로 넘어간다 */
 function eKey(e){if(e.repeat||!/^(Enter| |ArrowUp|z|x)$/i.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();$('egb')?.click()}
