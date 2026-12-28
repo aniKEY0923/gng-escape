@@ -23,12 +23,11 @@
 @keyframes ltr2{from{opacity:0;transform:scale(3.2) rotate(12deg);color:#fff}35%{opacity:1}55%{transform:scale(.86);color:#fff}80%{transform:scale(1.14)}}
 @keyframes wav{0%,30%,100%{transform:none}14%{transform:translateY(-7px)}}
 #album .ft{display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;visibility:hidden}#album.fin .ft{opacity:1;visibility:visible;transition:opacity .6s .8s}#album small{font-size:14px;color:#cfc3ee}
-#album .ft button,#egb{min-height:52px;padding:8px 30px;border:3px solid #fff0b0;border-radius:6px;background:var(--sun);color:#3b1d05;font:22px/1.4 Galmuri11,sans-serif;box-shadow:0 4px 0 #150b28;cursor:pointer}
+#album .ft button{min-height:52px;padding:8px 30px;border:3px solid #fff0b0;border-radius:6px;background:var(--sun);color:#3b1d05;font:22px/1.4 Galmuri11,sans-serif;box-shadow:0 4px 0 #150b28;cursor:pointer}
 #album.fin .ph{cursor:zoom-in}#album.zoom .ph:not(.big){opacity:.18}#album.zoom b,#album.zoom .ft{opacity:0;visibility:hidden;transition:opacity .25s}#album.fin .ph.big{transform:none;z-index:5;cursor:zoom-out;box-shadow:0 0 0 6px #fff6dc,0 8px 0 6px #0d0820;transition:transform .4s cubic-bezier(.2,.8,.3,1),box-shadow .4s,z-index 0s} /* 앨범 그림을 누르면 크게(사용자 요청, 2026-12-26) */
-#egb{position:fixed;left:50%;bottom:max(5vh,28px);z-index:50;transform:translateX(-50%);white-space:nowrap;animation:egb .45s cubic-bezier(.3,1.6,.5,1),egb2 1.3s .6s ease-in-out infinite}@keyframes egb{from{transform:translate(-50%,40px) scale(.6);opacity:0}}@keyframes egb2{50%{transform:translate(-50%,-5px)}}
 body.edn #pad{visibility:hidden}
 #album>i{position:absolute;inset:0;background:linear-gradient(#fff6dc,#fff6dc);opacity:0;pointer-events:none;animation:abf .55s ease-out}@keyframes abf{from{opacity:1}}
-@media (orientation:landscape){#album{--S:min(66vh,44vw);gap:3vh}#album.fin .ph{transform:translateX(calc(var(--S)*var(--k))) rotate(var(--r)) scale(.48)}#album.fin .ph.big{transform:translateY(calc(var(--S)*.13)) scale(1.35)}#album .ft{flex-direction:row;gap:20px}#album .ft button{min-height:44px;padding:4px 24px;font-size:18px}#egb{bottom:26px}}
+@media (orientation:landscape){#album{--S:min(66vh,44vw);gap:3vh}#album.fin .ph{transform:translateX(calc(var(--S)*var(--k))) rotate(var(--r)) scale(.48)}#album.fin .ph.big{transform:translateY(calc(var(--S)*.13)) scale(1.35)}#album .ft{flex-direction:row;gap:20px}#album .ft button{min-height:44px;padding:4px 24px;font-size:18px}}
 @media (prefers-reduced-motion:reduce){#album>i{display:none}}
 </style>
 <style>
@@ -51,7 +50,7 @@ canvas{display:block;width:100%;height:100%}
 #panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 20px 20px;overflow:auto;touch-action:pan-y}
 #panel[hidden]{display:none}
 #panel.mid{justify-content:center;background:#1d1233a8;padding-top:20px}
-#panel.end{padding-top:60px;background:linear-gradient(#1d1233e0,#1d1233b0 32%,#1d123300 48%)}
+#panel.end #log{max-height:28vh}#panel.end{padding-top:60px;background:linear-gradient(#1d1233e0,#1d1233b0 32%,#1d123300 48%)}
 #panel h1{margin:0;font-weight:400;font-size:clamp(34px,10vw,56px);line-height:1.05;color:#fff;text-shadow:0 4px 0 #1d1233}
 #ttl img{display:block;width:min(100vw - 40px,max(560px,min(55vw,90vh,900px)));height:auto}
 #panel.gt #msg,#panel.gt #who,#panel.gt #acts{visibility:hidden}
@@ -202,6 +201,7 @@ body.menu #pad{display:none} /* 메뉴가 떠 있는 동안(첫 화면, 죽은 �
 #log li.hot{animation:fadeUp .35s both,mine 1.4s 1s ease-in-out infinite;animation-delay:calc(var(--i,0)*.07s + .15s),1s}
 @keyframes mine{50%{box-shadow:inset 0 0 0 2px #5fe0d4,0 0 14px #5fe0d455}}
 #log li.r1.hot{animation:fadeUp .35s both;animation-delay:calc(var(--i,0)*.07s + .15s)}
+#log.q li{animation:none}#log.q li.hot:not(.r1){animation:mine 1.4s ease-in-out infinite} /* 떠 있는 목록을 새 목록으로 갈아 끼울 때(logNew) */
 #log li.r1 .hold::before{animation:hop .9s 1.2s steps(2) infinite}
 .hold{position:relative;display:inline-flex;padding-top:6px;flex:none}
 .hold::before{content:"";position:absolute;top:-1px;left:50%;width:14px;height:8px;margin-left:-7px;background:var(--sun);clip-path:polygon(0 100%,0 15%,25% 55%,50% 0,75% 55%,100% 15%,100% 100%);z-index:1}
@@ -570,7 +570,7 @@ function build(n){
 
 /* ========== 게임 상태 ========== */
 let hudC=0,hudT=-99,bye=0; // bye: 죽은 화면에서 "여기까지"를 골랐다
-let mode='title',stage=0,L,t=0,p,cam=0,camY=0,parts=[],items=[],bolts=[],waves=[],shots=[],tasks=[],piles=[],orgs=[],crumb={},boss=null,beat=0,princess=null,shake=0,got={},coins=0,hearts=3,cpI=-1,sunny=0,endT=0,endGo=0,pops=[],clearT=0,frames=0,banner=0;
+let mode='title',stage=0,L,t=0,p,cam=0,camY=0,parts=[],items=[],bolts=[],waves=[],shots=[],tasks=[],piles=[],orgs=[],crumb={},boss=null,beat=0,princess=null,shake=0,got={},coins=0,hearts=3,cpI=-1,sunny=0,endT=0,pops=[],clearT=0,frames=0,banner=0;
 let tf=0,mob=new Set();/* 죽어서 점수를 더 버는 길 막기(사용자 승인, 2026-12-26): tf 이 층에서 시간을 채워 받음(시간 보너스 0), mob 이미 야근수당을 준 몬스터 */let boxS=0,gauge=0,dbg=0,newRec=0,newSc=0,cpF=0,tOut=0,GN=20; // cpF: 마지막 정수기에 닿은 시각(프레임), tOut: 시간 초과로 끝남 // 하트 GN개를 모으면 체력 1칸(gauge), 테스트 이동을 쓴 판은 기록 안 함(dbg)
 const spAt=q=>q.x+sin((t+q.ph)*.014)*q.ax,spOn=q=>!q.b||(t+q.ph)%190<130,lit=x=>L.spot.some(q=>spOn(q)&&abs(spAt(q)-x*T-16)<q.w/2), // 컨퍼런스홀 무대 조명
  GU=480,gu=()=>{const u=t%GU;return L.gust&&p.x>L.gust&&u>=280?(floor(t/GU)%2?-1:1)*min(1,(u-280)/40,(GU-u)/20)*(L.gust>T?.8:1):0}; // 옆바람: 8초 주기로 좌우가 바뀐다. 230부터 예고
@@ -583,7 +583,7 @@ const at=(x,y)=>x<0||x>=L.W&&!endT?'#':y<0?(stage===1?'#':'.'):y>=H?'.':L.m[y][m
  plat=(k,x)=>k==='P'&&lit(x)||k==='='||k==='~'||k==='A'&&!p.sw||k==='B'&&p.sw||k==='F'&&p.fv>0; // F는 점심시간에만. 위로만 막히는 발판. A, B는 점프할 때마다 번갈아 나타난다(p.sw)
 const msp=()=>[1,1.06,1.12,1.18,1.25][floor((FL[fl].n-1)/4)]; // 몬스터 걷는 속도: 네 층마다 조금씩 빨라진다(사용자 승인, 2026-12-23)
 function load(n,keep){
- fl=n;stage=FL[n].th;L=build(FL[n].m);parts=[];items=[];bolts=[];waves=[];shots=[];tasks=[];piles=[];orgs=[];beat=0;crumb={};pops=[];boss=null;princess=null;shake=0;sunny=0;clearT=0;endT=0;endGo=0;eBtn(0);endStop();
+ fl=n;stage=FL[n].th;L=build(FL[n].m);parts=[];items=[];bolts=[];waves=[];shots=[];tasks=[];piles=[];orgs=[];beat=0;crumb={};pops=[];boss=null;princess=null;shake=0;sunny=0;clearT=0;endT=0;document.body.classList.remove('edn');endStop();
  if(!keep){got={};coins=0;cpI=-1;cpF=0;hearts=3;frames=0;banner=150;gauge=0;dbg=run.dev?1:0;tf=0;mob=new Set()}
  if(!keep)boxS=floor(random()*9999);for(let y=0;y<H;y++)for(let x=0;x<L.W;x++)if(L.m[y][x]==='H'){let a=x,b=x;const R=L.m[y],B=q=>q==='?'||q==='c'||q==='H';while(B(R[a-1]))a--;while(B(R[b+1]))b++;const Q=[];for(let i=a;i<=b;i++)if(R[i]!=='c')Q.push(i);R[x]='?';R[Q[floor(hash(boxS*7+a*13+y)*Q.length)%Q.length]]='H';x=b} // 커피 자리는 상자 줄 안에서 판마다 바뀐다(가운데가 늘 커피라는 사용자 의견, 2026-12-26). 다시 도전하면 boxS가 그대로라 같은 자리
  for(const k in got){const[x,y]=k.split(',');if(got[k]==='u')L.m[y][x]='u';else L.m[y][x]='.'}
@@ -622,10 +622,10 @@ async function netSync(){if(!NET)return; // 못 보낸 기록을 보내고 목�
  if(Date.now()-netT<15000&&!save.out?.length)return;netT=Date.now();
  if(save.out)save.out=save.out.filter(q=>!q.h); // 없앤 특근 모드의 기록은 보내지 않는다
  try{while(save.out?.length){const{s,t,w,a,b,e,r}=save.out[0],q=await fetch(NET+'/log.json',{method:'POST',body:JSON.stringify({s,t,w,a,b,e,r,d:{'.sv':'timestamp'}})});if(q.status>=500)throw 0;save.out.shift();store()}
-  const q=await fetch(NET+'/log.json?orderBy=%22s%22&limitToLast=80');if(!q.ok)throw 0;const M=new Map();
+  const q=await Promise.race([fetch(NET+'/log.json?orderBy=%22s%22&limitToLast=80'),new Promise((_,no)=>setTimeout(no,8000))]);if(!q.ok)throw 0;const M=new Map();
   for(const[k,v]of Object.entries(await q.json()||{})){const e={s:+v.s||0,t:String(v.t||'').slice(0,40),w:v.w==='bok'?'bok':'key',a:+v.a||1,b:+v.b||1,e:v.e?1:0,r:+v.r||0,d:+v.d||0},id=e.r||k,o=M.get(id);if(e.s>0&&!v.h&&(!o||e.d>o.d||e.d===o.d&&e.s>o.s))M.set(id,e)} // 판(r)마다 가장 나중 줄 하나. r이 없는 옛 줄은 따로
   net=[...M.values()].sort((a,b)=>b.s-a.s||a.d-b.d).slice(0,50);netOff=0}catch(_){netOff=1}
- if(mode==='title'&&pickF===2||(mode==='over'||mode==='end')&&said)show();else{const l=$('name')?.querySelector('label');if(l)l.innerHTML=nameMsg()}}
+ if(mode==='title'&&pickF===2||(mode==='over'||mode==='end')&&said)logNew();else{const l=$('name')?.querySelector('label');if(l)l.innerHTML=nameMsg()}}
 const newRun=n=>({s:0,from:n,id:Date.now()*1e3+floor(random()*1e3)});let run=newRun(0),said=0;
 const live=()=>coins*100+Object.values(got).filter(v=>v==='S').length*1000, // 깨기 전이라 시간 보너스는 없다
  total=()=>run.s+(mode==='clear'||mode==='end'?score():live()),
@@ -912,12 +912,10 @@ function joy(n,snd){ // 만나서 마주 보고 폴짝폴짝: 작게, 작게, �
  const q=princess,Y=11*T-62,k=n%36,v=floor(n/36)%3===2?-8:-6;if(n){if(k===0&&p.g){p.vy=v;if(snd)sfx.jump();puff(p.x+9,p.y+28,4,'#fff6dc',1.5,3)}if(k===4&&q.y>=Y){q.vy=v;puff(q.x,q.y+62,4,'#fff6dc',1.5,3)}}q.vy+=.5;q.y=min(Y,q.y+q.vy);if(q.y>=Y)q.vy=0}
 /* 엔딩 앨범(2026-12-26 다시 만듦. 전에는 작은 사진 네 장이 같은 간격으로 "떡 떡 떡" 떨어져 길고 밋밋하다는 사용자 의견).
  한 장씩 크게, 엔딩곡 한 마디(EB)마다 넘어가고 한강만 두 마디. 그 뒤 네 장이 앨범으로 펼쳐진다(약 9초).
- 한 번 누르면 바로 앨범으로. 앨범에서는 그림을 누르면 크게 보이고, "결과 보기"로 넘어간다. 그림마다 도트 효과 eFx()를 128칸 격자로 덧그린다 */
+ 순서: 만나서 세 번 폴짝(endT 215) → 결과·이름 남기기 → "퇴근길 보러 가기" → 앨범 → 첫 화면. 앨범 뒤에 결과가 나오면 다시 회사 장면이라 어색하다는 사용자 의견(2026-12-28).
+ 한 번 누르면 바로 앨범으로. 앨범에서는 그림을 누르면 크게 보인다. 그림마다 도트 효과 eFx()를 128칸 격자로 덧그린다 */
 const EA=[1,2,3,4].map(i=>'art/ending'+i+'b.webp'),EALT=['회사를 뛰쳐나오는 둘','편의점에서 먹는 컵라면','오락실','한강 벤치'];let EI=null;
 const albumLoad=()=>EI??=EA.map((q,i)=>{const m=new Image();m.src=q;m.alt=EALT[i];return m});
-/* 만나서 뛰는 동안 나오는 버튼(사용자 요청, 2026-12-26). 누를 때까지 계속 뛰고, 누르면 다음 점프 꼭대기에서 앨범으로 넘어간다 */
-function eKey(e){if(e.repeat||!/^(Enter| |ArrowUp|z|x)$/i.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();$('egb')?.click()}
-function eBtn(on){$('egb')?.remove();removeEventListener('keydown',eKey,true);document.body.classList.toggle('edn',!!on);if(!on)return;const b=document.createElement('button');b.id='egb';b.textContent='퇴근길 보러 가기';b.onclick=()=>{audio();if(endGo)return;endGo=endT;sfx.sun();b.remove();removeEventListener('keydown',eKey,true)};document.body.append(b);addEventListener('keydown',eKey,true)}
 const eReady=()=>albumLoad().every(m=>m.complete&&m.naturalWidth);
 function eFx(i,x,t){ // 그림 위의 작은 움직임. 좌표는 그림을 128×128로 본 자리
  const R=(q,a,b,w,h,al=1)=>{x.globalAlpha=al;x.fillStyle=q;x.fillRect(Math.round(a),Math.round(b),w,h)},bt=t%(EB/4)/(EB/4);x.clearRect(0,0,128,128);
@@ -934,7 +932,7 @@ let ALB=null;
 function album(done){
  const I=albumLoad(),A=document.createElement('div'),D=document.createElement('div'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;A.id='album';D.className='pics';
  const P=I.map((m,i)=>{const f=document.createElement('div'),w=document.createElement('div'),x=document.createElement('canvas');f.className='ph k'+i;x.width=x.height=128;for(const[k,v]of[['--x',i%2?.257:-.257],['--y',i>1?.257:-.257],['--k',(i-1.5)*.55],['--r',[-2,1.5,1.2,-1.5][i]+'deg']])f.style.setProperty(k,v);w.append(m,x);f.append(w);D.append(f);return{f,x:x.getContext('2d')}});
- A.append(D);A.insertAdjacentHTML('beforeend','<b aria-label="오늘도 무사히 퇴근!"></b><div class="ft"><small>그림을 누르면 크게 볼 수 있어요</small><button>결과 보기</button></div><i></i>');document.body.append(A);ALB=A;setTimeout(()=>A.querySelector('i').remove(),700);{let n=0;A.querySelector('b').innerHTML=[...'오늘도 무사히 퇴근!'].map(q=>q===' '?q:`<span aria-hidden="true" class="${n>5?'go2':''}" style="--i:${n++}">${q}</span>`).join('')} // 앞 여섯 글자는 톡톡, "퇴근!"은 도장처럼 쾅
+ A.append(D);A.insertAdjacentHTML('beforeend','<b aria-label="오늘도 무사히 퇴근!"></b><div class="ft"><small>그림을 누르면 크게 볼 수 있어요</small><button>처음 화면으로</button></div><i></i>');document.body.append(A);ALB=A;setTimeout(()=>A.querySelector('i').remove(),700);{let n=0;A.querySelector('b').innerHTML=[...'오늘도 무사히 퇴근!'].map(q=>q===' '?q:`<span aria-hidden="true" class="${n>5?'go2':''}" style="--i:${n++}">${q}</span>`).join('')} // 앞 여섯 글자는 톡톡, "퇴근!"은 도장처럼 쾅
  
  const snd=ac&&ac.state==='running',t0=performance.now();let n=0,t1=0;endMute();if(snd){EG=eOut();const s=ac.currentTime+.02;endSong(s,EG);EO=s+EB*6.5;EN=0}
  const fin=cut=>{t1=performance.now();P.forEach(q=>q.f.classList.add('on'));n=4;A.style.backgroundColor='#1a1230';if(cut&&!A.classList.contains('say'))A.style.setProperty('--d','.07s');A.classList.add('say','fin');if(cut&&snd){endMute();EG=eOut();const s=ac.currentTime+.03;endFinale(s,EG);EO=s+EB*1.5;EN=0}},
@@ -948,8 +946,8 @@ function album(done){
 function endStep(){albumLoad();endT++;sunny=min(1,sunny+.006);p.vy=min(p.vy+.5,9);const tx=princess.x-46;p.vx=abs(tx-p.x)>3?sign(tx-p.x)*1.5:0;p.run+=abs(p.vx)*.075;p.f=1;p.open=0;const r=move(p);p.g=r.down?1:0;if(r.down)p.vy=0;
  joy(endT>70&&abs(tx-p.x)<=3?endT:0,endT<190)
 if(endT%9===0)puff(cam+random()*vw,40+random()*120,2,['#ffc928','#e8483f','#fff6dc','#5fb59b'][endT%4],2,5);
- if(endT===120)netSync();if(endT===75&&ac){EN=0;EO=ac.currentTime+.05}if(endT===115)eBtn(1);
- if(endGo&&(eReady()?endT%36===13:endT-endGo>300)){const ok=eReady();eBtn(0);mode='end';save.done=1;store();ok?album(show):show()}cam+=((vw>vh?(p.x+9+princess.x)/2-vw/2:clamp(p.x-vw*.5,0,L.W*T-vw))-cam)*.06*min(1,endT/60)} // 가로 화면은 맵 끝을 넘어가서라도 둘을 버튼 위 가운데에 둔다(사용자 요청, 2026-12-26). 맵 밖은 at()이 마지막 칸을 이어 그린다
+ if(endT===120)netSync();if(endT===75&&ac){EN=0;EO=ac.currentTime+.05}if(endT===60)document.body.classList.add('edn');
+ if(endT===215){document.body.classList.remove('edn');mode='end';save.done=1;store();show()}cam+=((vw>vh?(p.x+9+princess.x)/2-vw/2:clamp(p.x-vw*.5,0,L.W*T-vw))-cam)*.06*min(1,endT/60)} // 가로 화면은 맵 끝을 넘어가서라도 둘을 버튼 위 가운데에 둔다(사용자 요청, 2026-12-26). 맵 밖은 at()이 마지막 칸을 이어 그린다
 function princessStep(){const q=princess;if(!q||!q.free||endT)return;const D=desk();if(p.x>q.x-118&&p.g){endT=1;sfx.win();puff(q.x,q.y+30,24,'#ffc928',6,6);if(D)for(const o of[-50,0,50])puff(q.x+o,q.y+20,16,o?'#ffffff':'#fff6dc',7,7); // 서류가 흩날리며 책상이 사라진다
  const n=Object.values(got).filter(v=>v==='S').length;const V=sv();if(!run.dev)V.suns[ix()]=max(V.suns[ix()]||0,n);store()}}
 
@@ -1265,7 +1263,7 @@ const QM=['.####.','##..##','##..##','....##','...##.','..##..','..##..','......
 function tiles(){
  const S=STG[stage],x0=floor(cam/T)-1,x1=x0+vw/T+3,y0=floor(camY/T);
  for(let x=x0;x<=x1;x++){
-  for(let y=y0;y<=H;y++){
+  for(let y=y0;y<=H+eUp/T;y++){
    const k=y<0?(stage===1?'#':'.'):y>=H?(x<0||x>=L.W?'#':L.m[H-1][x]==='#'?'#':'.'):at(x,y),X=x*T,Y=y*T;if(k==='.')continue;
    if(k==='#'||k==='w'){
     const up=y>0&&!solid(at(x,y-1))&&y<H;c.fillStyle=S.dirt;c.fillRect(X,Y,T+.6,T+.6);const h=hash(x*7+y*31);
@@ -1338,8 +1336,13 @@ function bossEdge(B){ // 보스가 화면 밖으로 거의 나가면 가장자�
  if(B.st==='in'||B.st==='die')return;const r=B.x+40>cam+vw?1:B.x+72<cam?-1:0;if(!r)return;
  const x=r>0?cam+vw-64:cam+8,y=clamp(B.y+8,camY+90,10*T-52),im=art('k'+bi().k,'fly'),X=r>0?x+58:x-2;po('#1d1233',X-r*4,y+10,X+r*8,y+25,X-r*4,y+40);rr(x-2,y-2,60,54,4,'#1d1233');rr(x,y,56,50,3,B.st==='aim'&&t%12<6?'#e8483f':'#5b4a86');
  if(im){c.imageSmoothingEnabled=false;const k=im.width/64;c.drawImage(im,18*k,10*k,28*k,25*k,x,y,56,50)}po('#ffc928',X-r*2,y+16,X+r*5,y+25,X-r*2,y+34)}
+/* 결과 화면: 이름칸이나 기록에 둘이 가려지지 않게 장면을 통째로 올려 바닥을 메뉴 바로 위에 맞춘다(사용자 의견, 2026-12-28). 가로는 위쪽 글과 겹치므로 글 왼쪽에 둔다 */
+let eUp=0,eHush=0;function endCam(){ // eHush: 좁은 화면에서 말풍선이 위쪽 글과 겹치면 숨긴다
+ if(mode!=='end'||!princess){eUp=eHush=0;return}const vr=$('view').getBoundingClientRect(),ab=($('acts').getBoundingClientRect().top-vr.top)/vr.height*vh,to=clamp(11*T-H*T+vh-ab+12,0,vh*.5);
+ eUp+=(to-eUp)*.14;if(abs(to-eUp)<.5)eUp=to;eHush=vw>vh||11*T-150-H*T+vh-to<($('msg').getBoundingClientRect().bottom-vr.top)/vr.height*vh;if(vw>vh&&($('name')||$('log')))cam+=((p.x+9+princess.x)/2-vw*.17-cam)*.1}
 function scene(){
  if(mode==='title'){poster();return}
+ endCam();c.save();if(eUp)c.translate(0,-Math.round(eUp/PX)*PX);
  camY=c===low?H*T-low.canvas.height*PX:H*T-vh;back(cam,stage);
  c.save();c.translate(-(c===low?Math.round(cam/PX)*PX:cam)+(shake?sin(shake*9)*shake*.4:0),-camY+(shake?cos(shake*7)*shake*.4:0));
  if(p.fv>0){const k=min(1,p.fv/40);c.globalAlpha=.2*k;for(let i=0;i<12;i++){const a=t*.008+i*TAU/12,X=p.x+9,Y=p.y+14,R=1500;po(i%2?'#ffc928':'#ff8fb0',X,Y,X+cos(a)*R,Y+sin(a)*R,X+cos(a+.26)*R,Y+sin(a+.26)*R)}c.globalAlpha=1} // 점심시간 빛은 캐릭터에서 퍼진다(허공에서 나온다는 사용자 의견, 2026-12-26)
@@ -1395,8 +1398,8 @@ function scene(){
  for(const q of pops)if(q.h){const u=(36-q.a)/36;c.globalAlpha=min(1,q.a/6);pix('coin',q.x,q.y0-sin(u*Math.PI*.8)*46);c.globalAlpha=1}else txt(q.s,q.x,q.y,16,'#ffe28a'); // h: 상자에서 튀어나오는 야근수당
   if(p.ht>.4&&!(p.cz>0)&&!clearT){for(let i=0;i<(p.ht>.7?3:2);i++){const u=(t+i*13)%38;c.globalAlpha=1-u/38;rr(p.x+9+[-19,17,-13][i]+(i%2?u*.2:-u*.2),p.y-14+u*.55,4,6,0,'#8fe6ff')}c.globalAlpha=1} // 더우면 땀
  if(p.open){rr(p.x-8,p.y-48,34,5,2.5,'#1d1233');rr(p.x-7,p.y-47,32*p.gl/GL(),3,1.5,'#ffc928')}
- if(endT>60&&!(mode==='end'&&vw>vh)){const x=princess.x,y=princess.y-30;c.font='15px Galmuri11,sans-serif';{const w=max(60,c.measureText(tx('bubble')).width+24);rr(x-17-w/2,y-32,w,30,10,'#fff6dc')};po('#fff6dc',x-8,y-4,x+6,y-4,x,y+6);label(tx('bubble'),x-17,y-12,15,'#8a2638','center')}
- c.restore();if(L.dark)darkness();if(L.gust&&p.x>L.gust&&!clearT&&!endT)gustDraw();if(L.heat&&!endT&&mode!=='end')heatBar();if(mode!=='end')hud();
+ if(endT>60&&!eHush){const x=princess.x,y=princess.y-30;c.font='15px Galmuri11,sans-serif';{const w=max(60,c.measureText(tx('bubble')).width+24);rr(x-17-w/2,y-32,w,30,10,'#fff6dc')};po('#fff6dc',x-8,y-4,x+6,y-4,x,y+6);label(tx('bubble'),x-17,y-12,15,'#8a2638','center')}
+ c.restore();c.restore();if(L.dark)darkness();if(L.gust&&p.x>L.gust&&!clearT&&!endT)gustDraw();if(L.heat&&!endT&&mode!=='end')heatBar();if(mode!=='end')hud();
 }
 function gustDraw(){ // 옆바람: 예고(230~280)에는 가는 줄과 화살표, 부는 동안에는 굵은 줄
  const u=t%GU;if(u<230)return;const d=floor(t/GU)%2?-1:1,w=abs(gu()),n=w?16:6;
@@ -1577,7 +1580,7 @@ function show(){
  const set=(a,b)=>{$('ttl').textContent=a;$('msg').textContent=b};
  const n=Object.values(got).filter(v=>v==='S').length,res=`야근수당 ${coins}개 · ${tx('item')} ${n}/3 · ${time()}`,home=()=>{mode='title';show()};
  $('acts').classList.toggle('fl',m==='title'&&!!pickF);
- if(m==='title'&&pickF===2){$('who').hidden=true;set('퇴근 랭킹',NET&&netOff?'지금은 연결이 안 돼서 이 기기의 기록만 보여요.':NET&&!net?'다른 야근러들의 기록을 불러오는 중…':logList().length?'':'아직 아무도 없어요.\n첫 번째 우수사원이 되어 주세요!');if(logList().length){logBox(-1);if(!$('msg').textContent)rkDuo()}btn('뒤로',()=>{pickF=0;show()},'ed');return}
+ if(m==='title'&&pickF===2){$('who').hidden=true;set('퇴근 랭킹',NET&&netOff&&!net?'지금은 연결이 안 돼서 이 기기의 기록만 보여요.':NET&&!net?'다른 야근러들의 기록을 불러오는 중…':logList().length?'':'아직 아무도 없어요.\n첫 번째 우수사원이 되어 주세요!');if(logList().length&&(!NET||net||netOff)){logBox(-1);if(!$('msg').textContent)rkDuo()}btn('뒤로',()=>{pickF=0;show()},'ed');return}
  if(m==='title'&&pickF){$('who').hidden=true;const dv=pickF===3;set(dv?'개발: 모든 층':'몇 층으로 갈까요?','');const V=sv(); // 엘리베이터 단추처럼 층 고르기
   for(let n=1;n<=TOP;n++){const i=FL.findIndex(q=>q.n===n),q=V.best[n],ok=i>=0&&(DEV||dv||n<=reach()||!!q||!!V.best[n-1]);const nm=ok?FL[i].nm||tx('s'+FL[i].th):'',ks=V.suns[n]||0,b=btn(`<b>${n}</b>${ok?`<span class="ks">${[0,1,2].map(k=>`<i class="${k<ks?'on':''}"></i>`).join('')}</span>`:''}<canvas class="ic"></canvas><span class="nm2${nm.length>5?' lo':''}">${esc(nm)||'잠김'}</span><small>${q?q.s?num(q.s)+'점':mmss(q.f):ok?'도전!':'&nbsp;'}</small>`,()=>{play(i);if(dv)dbg=run.dbg=run.dev=1},'st fb'+(ok&&FL[i].b!=null?' bs':'')+(ok&&!q&&n===V.open?' nx':''));
    b.style.setProperty('--z',['#2c706b','#3d4ba6','#93313f','#3c639f','#1c6673'][FL[i].th]);b.disabled=!ok;b.setAttribute('aria-label',fname(i)+(ok?`, ${tx('item')} ${ks}/3`:', 잠김'));floorPic(b.querySelector('canvas'),i,ok,!!q)}
@@ -1593,7 +1596,7 @@ function show(){
    else if(bye){nameBox();btn('아니야, 계속 도전할래<small>이름은 나중에 남기기</small>',()=>{bye=0;show()},'back')}
    else{btn(cpI>=0?'마지막 정수기에서 계속!':'이 층 처음부터 다시!',retry,'go');if(logOk())btn('여기까지 하고 이름 남기기<small>'+(run.s?'누적 ':'')+num(logPts())+'점으로 순위에 올리기</small>',()=>{bye=1;netSync();show()},'back');btn('처음으로 돌아가기',home,'back')}}
  if(m==='clear'){set(fname(fl)+' 통과!','');card(n);btn('다음: '+esc(fname(fl+1)),()=>{run={...run,s:run.s+score(),dbg:run.dbg||dbg};play(fl+1,0,1)},'go');btn('이 층 처음부터',()=>play(fl,0,1),'re');btn('처음 화면',home,'ho')}
- if(m==='end'){P.className='end';set(tx('endT'),tx('endM')+'\n'+res+'\n'+recLine()+(FL.every((q,i)=>sv().suns[ix(i)]===3)?'\n'+tx('item')+' '+FL.length*3+'개를 전부 모았어요!':'')+'\n이번 판 점수 '+num(total())+'점');nameBox();btn('퇴근하기<small>처음 화면으로</small>',()=>{endStop();if(!run.ev&&!run.dev){save.run=null;store()}home()},'go')}
+ if(m==='end'){P.className='end';set(tx('endT'),tx('endM')+'\n'+res+'\n'+recLine()+(FL.every((q,i)=>sv().suns[ix(i)]===3)?'\n'+tx('item')+' '+FL.length*3+'개를 전부 모았어요!':'')+'\n이번 판 점수 '+num(total())+'점');nameBox();const b=btn('퇴근길 보러 가기',()=>{b.disabled=true;sfx.sun();if(!run.ev&&!run.dev){save.run=null;store()}let n=0;const out=()=>{endStop();home()},go=()=>eReady()?album(out):n++<50?setTimeout(go,100):out();go()},'go') /* 그림을 5초 안에 못 받으면 첫 화면으로 */}
 }
 /* "눌러서 출근하기": 브라우저가 첫 터치 전에는 소리를 막아서, 페이지를 열 때 한 번만 나오는 시작 화면(사용자 승인, 2026-12-26). 누르면 음악과 메뉴가 함께 나온다.
  메뉴는 자리를 그대로 두고 안 보이게만 한다(바닥 높이가 메뉴 높이를 따라가서). 무음이거나 브라우저가 소리를 바로 허락하면 건너뛴다 */
@@ -1647,7 +1650,11 @@ const countUp=(el,to)=>{ // 점수가 0부터 올라간다(약 0.8초, roll()). 
   if(q<1)requestAnimationFrame(go);else{el.classList.add('up')}};requestAnimationFrame(go)};
 const head=(el,w)=>{const im=art(w,'idle');if(!im){face(el,w);return}const s=im.width/24,x=el.getContext('2d'),bk=w==='bok',[X,Y,W,H]=bk?[4,2,17,16]:[3,0,18,15];el.classList.toggle('rd',bk);el.width=W*s;el.height=H*s;x.imageSmoothingEnabled=false;x.drawImage(im,X*s,Y*s,W*s,(bk?13:H)*s,0,0,W*s,(bk?13:H)*s);if(bk)CHIN.forEach((r,j)=>[...r].forEach((q,i)=>{if(CHC[q]){x.fillStyle=CHC[q];x.fillRect(i*s,(13+j)*s,s,s)}}))}; // 대기 그림(24×24)의 머리 부분만. 복실이는 얼굴이 곧 몸이라 일자로 잘려 보여서, 팔다리 없이 아래를 둥글게 마무리한다(사용자 의견, 2026-12-23)
 const CHIN=['..affbbbbbbbbffa.','...ahffffffffha..','....aaaaaaaaaa...'],CHC={a:'#261932',b:'#fc4896',f:'#c52576',h:'#952052'}; // 복실이 얼굴 아래 3줄
-const logBox=hot=>{const o=document.createElement('ol');o.id='log';logList().forEach((q,i)=>{const l=document.createElement('li');l.className=(i===hot?'hot ':'')+(i<3?'r'+(i+1):'');l.style.setProperty('--i',min(i,9));l.innerHTML=`<b>${i+1}</b>${i?'<canvas></canvas>':'<i class="hold"><canvas></canvas></i>'}<span>${esc(q.t)}<small>${i?'':'<i class="ace">우수사원</i>'}${q.b+'층'+(q.e?' · 퇴근 성공!':'까지')}</small></span><em>${num(q.s)}</em>`;face(l.querySelector('canvas'),q.w==='bok'?'bok':'key');o.append(l)});$('acts').append(o)};
+const logBox=hot=>{const o=document.createElement('ol');o.id='log';o.key=logKey();logList().forEach((q,i)=>{const l=document.createElement('li');l.className=(i===hot?'hot ':'')+(i<3?'r'+(i+1):'');l.style.setProperty('--i',min(i,9));l.innerHTML=`<b>${i+1}</b>${i?'<canvas></canvas>':'<i class="hold"><canvas></canvas></i>'}<span>${esc(q.t)}<small>${i?'':'<i class="ace">우수사원</i>'}${q.b+'층'+(q.e?' · 퇴근 성공!':'까지')}</small></span><em>${num(q.s)}</em>`;face(l.querySelector('canvas'),q.w==='bok'?'bok':'key');o.append(l)});$('acts').append(o)};
+const logKey=()=>JSON.stringify(logList().map(q=>[q.r,q.s,q.t,q.w,q.b,q.e])),
+ logNew=()=>{ // 새 목록이 도착했을 때: 통째로 다시 그리면 등장 효과가 처음부터 반복돼 껌벅인다(사용자 제보, 2026-12-28). 이미 목록이 떠 있으면 바뀐 때만 효과 없이 갈아 끼운다
+  const o=$('log');if(!o||mode==='title'&&$('msg').textContent){show();return}if(o.key===logKey())return;
+  const y=o.scrollTop;logBox(mode==='title'?-1:logList().findIndex(q=>q.r===said));const n=$('acts').lastElementChild;n.classList.add('q');o.replaceWith(n);n.scrollTop=y};
 const nameBox=()=>{ // 10위 안이면 한마디를 남긴다
  if(said||!logOk()){if(said)logBox(logList().findIndex(q=>q.r===said));return}
  const f=document.createElement('form');f.id='name';f.innerHTML=`<label for="nm">${nameMsg()}</label><input id="nm" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder=" "><button>남기기</button>`;
