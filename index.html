@@ -295,7 +295,7 @@ const TX={title:['게임 제목','굿앤그컴퍼니'],intro:['첫 화면 이야
 let artOn=0; // 기본 그림을 다 받았는지(최대 12초). 그 전에는 코드로 그린 임시 캐릭터를 그리지 않는다(새로고침할 때 흰 캐릭터가 잠깐 보인다는 사용자 의견, 2026-12-23)
 const IMG={},SRC={},ART={};let cfg={t:{},z:{}}; // IMG: 이 기기에서 바꾼 그림, ART: art/ 폴더 기본 그림
 /* art/ 폴더 기본 그림. 파일을 넣고 이름을 여기에 적으면 모든 사람에게 보인다 */
-const ART_FILES=['key_desk','bok_desk',...['key','bok'].flatMap(w=>['idle','run1','run2','jump','hurt','caged','free'].map(k=>w+'_'+k)),...[0,1,2,3,4].flatMap(i=>['fly','slam','stun'].map(k=>'k'+i+'_'+k)),'k3_look','urgent','foe_n1','foe_n2','foe_nw','drone1','drone2','dronex','plane',...['j','f','b','u','d','x','v','v1','v2','pin','task'].map(k=>'foe_'+k),...['coin','key','coffee','ramen','drink'].map(k=>'item_'+k)];
+const ART_FILES=['key_desk','bok_desk','key_glide','bok_glide',...['key','bok'].flatMap(w=>['idle','run1','run2','jump','hurt','caged','free'].map(k=>w+'_'+k)),...[0,1,2,3,4].flatMap(i=>['fly','slam','stun'].map(k=>'k'+i+'_'+k)),'k3_look','urgent','foe_n1','foe_n2','foe_nw','drone1','drone2','dronex','plane',...['j','f','b','u','d','x','v','v1','v2','pin','task'].map(k=>'foe_'+k),...['coin','key','coffee','ramen','drink'].map(k=>'item_'+k)];
 const artSrc=id=>'art/'+id.replace(/^key_/,'cap_')+(id==='key_desk'?'4':id==='foe_task'||id==='urgent'||id==='item_coin'?'2':/^k\d_/.test(id)?'5':/_desk$|^bok_/.test(id)?'3':'')+'.png'; // 보스는 5(Codex 최종 디자인, 2026-12-22). 이름 끝의 3은 선을 다듬은 최종판(2026-12-20 사용자 확정). 키인턴 책상만 4(눈물을 양쪽 눈에, 사용자 요청). 키인턴은 검은 모자(cap_*)가 기본. 모자 없는 그림은 key_*로 남겨 둠
 try{const q=JSON.parse(localStorage.getItem('game-cfg'));if(q)cfg={t:q.t||{},z:q.z||{},px:q.px}}catch(e){}
 const dot=()=>cfg.px!==0,small=im=>dot()&&im.height<=160&&c===low;
@@ -765,6 +765,7 @@ function step(){
     const near=abs(p.x-e.x);if(e.g){e.vx=0;e.q=(e.q||0)+1;if(e.q===1&&near<400&&e.s>5){tone(240,0,.08,'triangle',.2,80);puff(e.x+12,e.y+e.h,7,'#8ff5e4',3,3)}if(near>250)e.q=min(e.q,40);
      if(e.q>78){const d=p.x<e.x?-1:1,X=e.x+d*92,Y=floor((e.y+e.h+6)/T),ok=X<=lim&&[X-4,X+28].every(q=>solid(at(floor(q/T),Y))&&!solid(at(floor(q/T),Y-1))&&at(floor(q/T),Y-1)!=='^');e.vx=ok?d*2.1:0;e.vy=-9.2;e.g=0;e.q=0;tone(170,0,.13,'square',.07,560);puff(e.x+12,e.y+e.h,6,'#fff6dc',3,3)}}}
    if(e.k==='d'){const dx=p.x-e.x;if(e.q>0){e.q--;if(e.q===70){e.vy=-5.2;e.vx=(dx<0?-1:1)*3.3;e.g=0;if(abs(dx)<400)sfx.box()}else if(e.q>70)e.vx=(dx<0?-1:1)*.01;else if(e.g)e.vx=(e.vx<0?-1:1)*.9*msp()}else if(e.g&&abs(dx)<165&&abs(p.y-e.y)<60)e.q=100} // 스테이플러: 가까이 가면 부르르 떨다가 달려들어 문다
+   if('jud'.includes(e.k)&&abs(e.vx)<.5&&!(e.q>70))e.vx=(e.vx<0?-1:1)*(e.k==='u'?1.5:.9)*msp(); // 점심시간에 구덩이 끝에 몰려 멈춘 몬스터는 끝나면 다시 걷는다(굳는다는 사용자 제보, 2026-12-29)
    e.vy=min(e.vy+.42,8);
    if(e.g&&e.k!=='f'){const nx=floor((e.vx>0?e.x+e.w+2:e.x-2)/T),ny=floor((e.y+e.h+6)/T),k=at(nx,ny);if(!solid(k)&&k!=='='||at(nx,ny-1)==='^')e.vx*=-1}
    const v=e.vx,z=move(e);e.g=z.down?1:0;if(z.down)e.vy=0;if(z.side)e.vx=-v;if(e.x>lim){e.x=lim;e.vx=-abs(e.vx)}if(e.y>H*T+40){L.en.splice(i,1);continue}
@@ -793,7 +794,7 @@ function follow(){
   if(q>=24&&q<(stage===1?60:68)&&(q-24)%4===0){const y=10-(q-24)/4;L.m[y][L.wall]='.';puff(L.wall*T+16,y*T+16,5,'#c9ced9',2,3);sfx.box();shake=max(shake,3)}
   if(q===70){sfx.sun();princess?pop(princess.x-12,princess.y-46,'찾았다!'):pop(L.gate.x+34,L.gate.y-172,'엘리베이터가 열렸어요!')}
   cam+=(clamp((princess?princess.x:L.gate.x+34)-vw*.55,0,L.W*T-vw)-cam)*.08;return}
- let lo=0,hi=L.W*T-vw;if(boss&&L.arena){lo=L.arena[0];hi=max(lo,L.arena[1]+T-vw);if(hi-lo<1)lo=hi=L.arena[1]+T-vw}
+ let lo=0,hi=L.W*T-vw;if(boss&&L.arena){lo=L.arena[0]-T;hi=max(lo,L.arena[1]+T-vw);if(hi-lo<1)lo=hi=L.arena[1]+T-vw}
  const duo=boss&&L.arena&&(bi().ai==='senior'||vw<hi+vw-lo),tx=clamp(duo?clamp((p.x+boss.x+65)/2-vw/2,p.x-vw+90,p.x-60):p.x+9-vw*.42+p.f*26,lo,hi); // 보스전: 방이 한 화면에 안 들어오는 폰 세로에서도 보스가 보이게 주인공과 보스 사이를 비춘다(사용자 의견, 2026-12-22. 전에는 북대리전만)
  cam+=(tx-cam)*.1;if(!boss)cam=clamp(cam,0,(L.wall&&!beat?L.arena[1]+T:L.W*T)-vw);
 }
@@ -803,18 +804,20 @@ const BOSS=[{k:3,nm:'boss3',ai:'senior',ttl:'업무 인수인계',win:['북대�
  {k:0,nm:'boss0',ai:'stamp',ttl:'야근 계획 발표',win:['북팀장님의 야근 계획을','정중하게 반려했다!'],hp:3,gap:106,n:2,stun:205,wave:2.3,slams:1,thr:0,amp:150,warn:66},
  {k:1,nm:'boss1',ai:'stamp',ttl:'분기 실적 보고',win:['북부장님의 질문 공세에','완벽하게 대답했다!'],hp:4,gap:98,n:2,stun:185,wave:2.5,slams:1,thr:0,pile:2,plf:220,amp:170,warn:66},
  {k:4,nm:'boss4',ai:'stamp',ttl:'조직 개편 발표',win:['북본부장님의 부서 이동을','없던 일로 만들었다!'],hp:5,gap:100,n:2,stun:185,wave:2.6,slams:1,thr:0,org:1,tag:'발령',amp:170,warn:66},
- {k:2,nm:'boss',ai:'stamp',ttl:'전 직원 야근 선포',win:['북대표님의 야근 선포를','칼퇴로 받아쳤다!'],hp:6,gap:140,n:1,stun:180,wave:2.6,slams:1,thr:0,amp:175,warn:64,rain:1,dk:[5,3],tag:'야근',ph:[{say:'오늘은 전 직원 야근이다!'},{n:2,say:'퇴근? 그게 뭔가?'},{alt:1,gap:210,say:'자리를 옮겨도 야근이야!'},{alt:1,n:2,gap:210,say:'한 명도 못 나가!'},{mid:1,n:2,say:'양쪽 문 다 잠갔네!'},{mid:1,alt:1,n:2,gap:200,say:'야근은 끝나지 않아!!'}]}]; // 북대표: "전 직원 야근"(rain) 하나만 맞을수록 커진다(ph): 한 방향 → 안전한 자리가 바뀜(alt) → 양쪽에서 동시에(mid). 옛 보스 공격을 차례로 다시 쓰던 "라떼 시절"은 답습 느낌이라 뺐다(사용자 승인, 2026-12-25). 대사는 Claude가 쓴 임시 문구
+ {k:2,nm:'boss',ai:'stamp',ttl:'전 직원 야근 선포',win:['북대표님의 야근 선포를','칼퇴로 받아쳤다!'],hp:6,gap:140,n:1,stun:180,wave:2.6,slams:1,thr:0,amp:175,warn:64,rain:1,dk:[5,3],tag:'야근',ph:[{say:'오늘은 전 직원 야근이다!'},{n:2,say:'퇴근? 그게 뭔가?'},{alt:1,gap:210,say:'자리를 옮겨도 야근이야!'},{zig:3,gap:350,say:'왔다 갔다, 전원 야근!'},{mid:1,n:2,say:'양쪽 문 다 잠갔네!'},{mid:1,alt:1,n:2,gap:200,say:'야근은 끝나지 않아!!'}]}]; // 북대표: "전 직원 야근"(rain) 하나만 맞을수록 커진다(ph): 한 방향 → 안전한 자리가 바뀜(alt) → 양쪽에서 동시에(mid). 옛 보스 공격을 차례로 다시 쓰던 "라떼 시절"은 답습 느낌이라 뺐다(사용자 승인, 2026-12-25). 대사는 Claude가 쓴 임시 문구
 const bs=()=>{const S=bi(),q=S?.ph?.[S.hp-(boss?.hp??S.hp)]||(boss?.hp<=2?S?.late:0),B=q?{...S,...q}:S;return B}; // 지금 쓰는 공격까지 합친 보스 수치
 const bsay=(B,s,n=80)=>{B.say=s;B.sn=n}; // 보스 말풍선
 function bossStep(){
  const[a,b]=L.arena,G=11*T,S=bs(),sr=S.ai==='senior';
- if(!boss){if(p.x>a+50&&!beat){boss={x:sr?b-130:a+340,y:-120,w:112,h:76,hp:S.hp,st:'in',n:0,c:0,sl:0,vy:0,fl:0,d:-1};sfx.slam()}return}
- const B=boss;B.n++;if(B.fl>0)B.fl--;if(B.sn>0)B.sn--;
+ if(!boss){if(p.x>a+50&&!beat){boss={x:sr?b-130:a+340,y:-120,w:112,h:76,hp:S.hp,st:'in',n:0,c:0,sl:0,vy:0,fl:0,d:-1};sfx.slam();L.lw=[floor(a/T)-1,L.m.slice(0,11).map(r=>r[floor(a/T)-1]),0]}return}
+ const B=boss;B.n++;
+ if(L.lw&&L.lw[2]<33&&L.lw[2]++%3===0){const x=L.lw[0],y=(L.lw[2]-1)/3;L.m[y][x]='#';if(y===10){shake=max(shake,6);sfx.box();puff(x*T+16,G,12,'#c9ced9',4,3)}} // 보스전 동안 왼쪽에도 벽이 셔터처럼 내려온다. 전에는 바닥이 이어져 보이는데 투명하게 막혀, 공석을 뛰어넘으려다 죽었다(사용자 의견, 2026-12-29)
+if(B.fl>0)B.fl--;if(B.sn>0)B.sn--;
  if(p.x<a+2){p.x=a+2;p.vx=0}
  if(B.st==='die'){
   B.y+=.4;shake=4;if(B.n%6===0){puff(B.x+random()*112,B.y+random()*76,8,['#ffc928','#fff','#c9d4ff'][B.n/6%3],5,7);sfx.box()}
   if(princess)sunny=min(.45,B.n/260);
-  if(B.n>120){boss=null;beat=1;puff(B.x+56,B.y+38,40,'#ffc928',8,9);sfx.sun();p.inv=0;if(princess){princess.free=1;albumLoad()}else L.gate.lock=0;L.op=1}return}
+  if(B.n>120){boss=null;beat=1;if(L.lw)for(let y=0;y<11;y++)L.m[y][L.lw[0]]=L.lw[1][y];puff(B.x+56,B.y+38,40,'#ffc928',8,9);sfx.sun();p.inv=0;if(princess){princess.free=1;albumLoad()}else L.gate.lock=0;L.op=1}return}
  if(S.ph&&B.rk!==B.hp&&(B.st==='fly'||B.st==='in'&&B.n>50)){B.rk=B.hp;bsay(B,S.say,120)}
  (sr?seniorAI:stampAI)(B,S,a,b,G,S.ph?min(2,(S.hp-B.hp)>>1):S.hp-B.hp);
  if(!hit(p,{x:B.x+10,y:B.y+10,w:B.w-20,h:B.h-10}))return;
@@ -825,6 +828,7 @@ function bossStep(){
 }
 /* 결재하는 상사(북팀장, 북부장): 반려 도장을 떨어뜨리고, 내려찍으며 긴급 업무 메일을 보낸다. 내려찍은 뒤 잠깐 어지러워한다.
  북팀장은 도장과 내려찍기만, 북부장은 서류탑(pile)을 솟아오르게 한다. 앞 보스가 어렵다는 사용자 의견으로 2026-12-20에 다시 나눴다. warn 도장 예고, late 체력 2 이하에서 더해지는 공격 */
+const ZS=8,ZD=96; // 왕복 야근(zig, 북대표 4단계): 도장이 한쪽 끝에서 쓸고 지나가면 옆 칸으로, 반대쪽에서 되돌아오면 다시 옆 칸으로. ZS 도장 간격, ZD 왕복 간격(프레임). 타이밍만 맞으면 피할 수 있게 해 달라는 사용자 아이디어(2026-12-29)
 function stampAI(B,S,a,b,G,fast){
  const fly=2.3*T;
  if(B.st==='in'){B.y+=(fly-B.y)*.05;if(B.n>90){B.st='fly';B.n=0}}
@@ -833,7 +837,7 @@ function stampAI(B,S,a,b,G,fast){
   const gap=S.gap-fast*6;
   /* 북대표 드링크는 거저 주지 않는다: 공중에 걸려 있다가, 이번 "전 직원 야근"을 한 번도 안 맞고 피하면 떨어진다. 공격이 끝난 뒤에 나오고 무적도 2.5초라 도장을 무시하는 데는 못 쓴다(사용자 의견, 2026-12-27: 레이저 기믹이 무력화된다) */
   if(B.n===1&&S.dk?.includes(B.hp)&&B.gd!==B.hp){B.dr=1;B.dx=(a+b)/2}
-  if(S.rain){if(B.n%gap===30&&B.c<S.n){B.c++;const o=a+24+random()*50,d=S.mid?0:random()<.5?1:-1;sweep(o,b,88,S.warn,7,d);if(S.alt)sweep(o-44>a+12?o-44:o+44,b,88,S.warn,7,d,48)}} // 전 직원 야근. alt면 방금 도장이 찍힌 자리가 다음 안전한 자리
+  if(S.rain){if(B.n%gap===30&&B.c<S.n){B.c++;const o=a+24+random()*50,d=S.mid?0:random()<.5?1:-1;for(let i=1;i<S.zig;i++)sweep(i%2?(o-44>a+12?o-44:o+44):o,b,88,S.warn,ZS,i%2?-d:d,ZD*i);sweep(o,b,88,S.warn,S.zig?ZS:7,d);if(S.alt)sweep(o-44>a+12?o-44:o+44,b,88,S.warn,7,d,48)}} // 전 직원 야근. alt면 방금 도장이 찍힌 자리가 다음 안전한 자리
   else if(B.n%gap===gap-1&&B.c<S.n){B.c++;bolt(clamp(p.x+9+p.vx*14,a+16,b-16),G,(S.warn||60)-fast*3);if(S.two&&fast>1)bolt(clamp(p.x+9+(p.x<(a+b)/2?120:-120),a+16,b-16),G,62)}
   if(S.pile&&B.n%gap===(gap>>1)&&B.c<S.pile){let X=clamp(p.x+9,a+40,b-40);for(const q of piles)if(abs(q.x-X)<80)X=q.x+(q.x>(a+b)/2?-90:90);piles.push({x:X,n:0,st:0,life:B.c?330:S.plf})} // 첫 탑은 먼저 쓰러지고, 마지막 탑은 내려찍기 유인용으로 남는다
   if(S.org&&B.n%gap===(gap>>1)&&B.c<(fast>1?2:1)){let i=ORG.findIndex(q=>p.x+9<a+(q[1]+1)*T);if(i<0)i=4;if(orgs.some(q=>abs(q.i-i)<2))i=(i+2)%5;if(!orgs.some(q=>abs(q.i-i)<2))orgs.push({i,x0:floor(a/T)+ORG[i][0],x1:floor(a/T)+ORG[i][1],n:0,st:0,life:fast>1&&!B.c?150:300})}
@@ -842,7 +846,7 @@ function stampAI(B,S,a,b,G,fast){
  }else if(B.st==='aim'){if(B.dr&&!bolts.length){B.dr=0;B.gd=B.hp;items.push({k:'drink',x:B.dx-10,y:156,w:20,h:20,vx:0,vy:0,l:200,pw:150});sfx.sun();pop(B.dx,150,'잘 피했어요!')}const X=clamp(p.x+9-56,a+6,b-118);B.x+=clamp(X-B.x,-5,5);B.y+=((stage===1?2.1:1.2)*T-B.y)*.12;if(B.n>66-fast*4){B.st='slam';B.n=0;B.vy=0}}
  else if(B.st==='slam'){if(B.n>14){B.vy+=1;B.y+=min(B.vy,14)}if(B.y+B.h>=G){B.y=G-B.h;B.sl++;B.st=B.sl<S.slams?'aim':'stun';B.n=0;shake=16;sfx.slam();puff(B.x+56,G,22,'#fff6dc',6,6);
    const Q=piles.filter(q=>q.st===1&&abs(q.x-B.x-56)<70);if(Q.length){for(const q of Q){scatter(q.x,G-40);piles.splice(piles.indexOf(q),1)}B.n=-80;pop(B.x+56,B.y-14,'서류에 파묻혔어요!')} // 서류탑으로 유인하면 메일이 안 나오고 더 오래 어지러워한다
-   else{const O=orgs.find(q=>q.st===1&&B.x+56>q.x0*T-10&&B.x+56<(q.x1+1)*T+10);if(O){B.y=G-B.h+32;B.n=-80;pop(B.x+56,B.y-14,'본인 자리도 없앴어요!')} // 없앤 자리로 유인했을 때만 빠진다. 2026-12-25에 늘 스스로 빠지게 바꿨다가 앞 층보다 쉽다는 사용자 의견으로 되돌림(2026-12-26)
+   else{const O=orgs.find(q=>q.st===1&&B.x+56>q.x0*T-10&&B.x+56<(q.x1+1)*T+10);if(O){B.y=G-B.h+32;B.n=-80;pop(B.x+56,B.y-14,'본인 자리까지 없앴네요!')} // 없앤 자리로 유인했을 때만 빠진다. 2026-12-25에 늘 스스로 빠지게 바꿨다가 앞 층보다 쉽다는 사용자 의견으로 되돌림(2026-12-26)
     else if(S.rain){for(const s of[-1,1])for(let i=0;i<7;i++){const x=B.x+56+s*(104+i*88);if(x>a+12&&x<b-12)bolt(x,G,48+i*8)}} // 북대표는 메일 대신 도장이 양쪽으로 퍼져 나간다
    else waves.push({x:B.x,y:G,v:-S.wave},{x:B.x+B.w,y:G,v:S.wave})}}}
  else if(B.st==='stun'){if(B.y<G-B.h)B.y=min(G-B.h,B.y+10);if(B.n>S.stun-fast*8){B.st='fly';B.n=0}}
@@ -871,6 +875,7 @@ function seniorAI(B,S,a,b,G,fast){
 const ORG=[[0,2],[4,6],[8,10],[12,14],[16,18]],orgSet=(q,k)=>{for(let x=q.x0;x<=q.x1;x++)for(let y=11;y<H;y++)L.m[y][x]=k};
 function orgStep(){for(let i=orgs.length;i--;){const q=orgs[i];
   if(q.st===0){if(++q.n%8===0)shake=max(shake,2);if(q.n>=72){q.st=1;q.n=0;orgSet(q,'.');sfx.slam();for(let x=q.x0;x<=q.x1;x++)puff(x*T+16,11*T+10,5,'#c3d3ea',3,4)}continue}
+  for(const o of items)if(o.y>5*T&&o.x+o.w>q.x0*T-4&&o.x<(q.x1+1)*T+4){o.x+=(q.i===0?1:q.i===4?-1:o.x+o.w/2<(q.x0+q.x1+1)*T/2?-1:1)*2.4;if(o.y>11*T-o.h){o.y=11*T-o.h;o.vy=0}} // 공석 위의 커피·컵라면은 옆에 남은 바닥으로 비껴간다(바닥 속에 갇혀 못 먹는다는 사용자 제보, 2026-12-29)
   if(boss?.st!=='stun')q.n++;if(q.n>=q.life&&!(p.y+p.h>11*T-2&&p.x+p.w>q.x0*T&&p.x<(q.x1+1)*T)){orgSet(q,'#');orgs.splice(i,1);sfx.box();for(let x=q.x0;x<=q.x1;x++)puff(x*T+16,11*T,3,'#fff6dc',2,3)}}}
 function orgDraw(q){const X=q.x0*T,W=(q.x1-q.x0+1)*T,Y=11*T;
  if(q.st===0){if(boss?.st==='fly'){c.globalAlpha=.75;ln('#ff3b4f',2,boss.x+96,boss.y+22,X+W/2,Y-6);c.globalAlpha=1}const on=q.n%12<7;c.globalAlpha=on?.75:.35;rr(X+2,Y,W-4,3*T,0,'#e8303f');c.globalAlpha=1;for(let i=0;i<W/16;i++)po(i%2?'#1d1233':'#ffc928',X+i*16,Y-6,X+i*16+16,Y-6,X+i*16+16,Y,X+i*16,Y);txt('폐지!',X+W/2,Y+40,22,'#ffffff')}
@@ -993,7 +998,7 @@ function hero(x,y,o){ // 플레이어(고른 캐릭터). x 중앙, y 발밑
  let dn=0;if(o.g&&!o.mv&&!o.open&&!o.still&&!(o.inv>70&&o.inv<900)){const b=sin(t*.05)*.05;dn=b<0;c.scale(1-b*.4,1+b)} // 대기: 숨쉬기(발은 그대로)
  let im=art(g,...(o.inv>70&&o.inv<900?['hurt']:[]),...(o.open?['glide','jump']:!o.g?['jump']:o.mv?[floor(o.run*.5)%2?'run2':'run1','run1','run2']:[]),'idle');if(o.glad)im=glad(im,g);
  if(!im&&!artOn){c.restore();return}
- if(o.open&&!art(g,'glide')){const h=im?-12*(cfg.z[g]||1):0;/* 활공 그림이 없으면 하트 우산 */c.translate(0,h);ln('#5a4a6a',2.5,9,-14,9,-47);c.fillStyle='#39b8b0';c.beginPath();c.arc(9,-44,23,Math.PI,0);for(let i=0;i<4;i++){const a=32-i*11.5;c.quadraticCurveTo(a-5.7,-50,a-11.5,-44)}c.fill();heart(9,-56,6,'#fff');c.translate(0,-h)}
+ if(o.open&&(!art(g,'glide')||o.inv>70&&o.inv<900)){const h=im?-12*(cfg.z[g]||1):0;/* 활공 그림이 없거나 피격 그림일 때만 우산을 따로 그린다 */c.translate(0,h);ln('#5a4a6a',2.5,9,-14,9,-47);c.fillStyle='#39b8b0';c.beginPath();c.arc(9,-44,23,Math.PI,0);for(let i=0;i<4;i++){const a=32-i*11.5;c.quadraticCurveTo(a-5.7,-50,a-11.5,-44)}c.fill();heart(9,-56,6,'#fff');c.translate(0,-h)}
  if(im)blit(im,g,0,0,42,1,dn);
  else{const w=o.g?sin(o.run*2.2)*(o.mv?1:0):.8;
   rr(-8+w*4,-6,7,6,3,'#8f8aa8');rr(1-w*4,-6,7,6,3,'#a9a4c2');rr(-11.5,-38,23,36,11,'#4a4468');rr(-10,-36,20,32,10,'#c9c5dc');rr(-7,-34,16,28,8,'#eeecf7');ci(2.5,-25,1.8,'#2b2340');ci(7.5,-25,1.8,'#2b2340');if(o.open)ln('#c9c5dc',4,4,-15,9,-19)}
@@ -1268,7 +1273,7 @@ function tiles(){
  const S=STG[stage],x0=floor(cam/T)-1,x1=x0+vw/T+3,y0=floor(camY/T);
  for(let x=x0;x<=x1;x++){
   for(let y=y0;y<=H+eUp/T;y++){
-   const k=y<0?(stage===1?'#':'.'):y>=H?(x<0||x>=L.W?'#':L.m[H-1][x]==='#'?'#':'.'):at(x,y),X=x*T,Y=y*T;if(k==='.')continue;
+   const k=y<0?(stage===1||L.arena&&(x===L.wall||x===L.lw?.[0])&&L.m[0][x]==='#'?'#':'.'):y>=H?(x<0||x>=L.W?'#':L.m[H-1][x]==='#'?'#':'.'):at(x,y),X=x*T,Y=y*T;if(k==='.')continue;
    if(k==='#'||k==='w'){
     const up=y>0&&!solid(at(x,y-1))&&y<H;c.fillStyle=S.dirt;c.fillRect(X,Y,T+.6,T+.6);const h=hash(x*7+y*31);
     if(stage===1&&y<6){c.fillStyle='#3b3870';c.fillRect(X,Y,T+.6,T+.6);c.fillStyle='#2a2755';c.fillRect(X,Y+30,T,2.5);c.fillRect(X+(x%2?30:0),Y,2.5,T);if(y===1&&x%5===2){rr(X+2,Y+20,28,9,1,'#fff6c8')}}
@@ -1401,7 +1406,7 @@ function scene(){
   for(const w of waves){c.save();c.translate(Math.round(w.x/2)*2,w.y);c.scale(sign(w.v),1);for(const[x,y,q]of[[-28,-14,0],[-42,-5,9],[-55,-16,17]]){const u=y+Math.round(sin(t*.35+q)*2)*2;rr(x-6,u-5,12,12,0,'#241a2e');rr(x-4,u-3,8,8,0,'#fff8ee');rr(x-4,u-3,8,2,0,'#e5233f')}c.imageSmoothingEnabled=false;c.drawImage(urg,-16,-32,32,32);c.restore()}}
  for(const q of pops)if(q.h){const u=(36-q.a)/36;c.globalAlpha=min(1,q.a/6);pix('coin',q.x,q.y0-sin(u*Math.PI*.8)*46);c.globalAlpha=1}else txt(q.s,q.x,q.y,16,'#ffe28a'); // h: 상자에서 튀어나오는 야근수당
   if(p.ht>.4&&!(p.cz>0)&&!clearT){for(let i=0;i<(p.ht>.7?3:2);i++){const u=(t+i*13)%38;c.globalAlpha=1-u/38;rr(p.x+9+[-19,17,-13][i]+(i%2?u*.2:-u*.2),p.y-14+u*.55,4,6,0,'#8fe6ff')}c.globalAlpha=1} // 더우면 땀
- if(p.open){rr(p.x-8,p.y-48,34,5,2.5,'#1d1233');rr(p.x-7,p.y-47,32*p.gl/GL(),3,1.5,'#ffc928')}
+ if(p.open){const x=p.x-8+p.f*(who()==='bok'?21:17),y=p.y+p.h-86;rr(x,y,34,5,2.5,'#1d1233');rr(x+1,y+1,32*p.gl/GL(),3,1.5,'#ffc928')} /* 우산 바로 위 */
  if(endT>60&&!eHush){const x=princess.x,y=princess.y-30;c.font='15px Galmuri11,sans-serif';{const w=max(60,c.measureText(tx('bubble')).width+24);rr(x-17-w/2,y-32,w,30,10,'#fff6dc')};po('#fff6dc',x-8,y-4,x+6,y-4,x,y+6);label(tx('bubble'),x-17,y-12,15,'#8a2638','center')}
  c.restore();c.restore();if(L.dark)darkness();if(L.gust&&p.x>L.gust&&!clearT&&!endT)gustDraw();if(L.heat&&!endT&&mode!=='end')heatBar();if(mode!=='end')hud();
 }
