@@ -633,24 +633,24 @@ function rec(){newRec=newSc=0;if(dbg)return;const A=sv().best,k=ix(),b=A[k],s=sc
 /* 이번 판 점수(run): 시작한 층부터 통과한 층 점수를 더한다. 죽고 "다시 도전"해도 점수는 그대로 이어진다.
  같은 판(run.id, 기록의 r)은 기록부에 나중 기록 한 줄만, 새 판은 같은 기기여도 따로 한 줄(사용자 결정, 2026-12-22). 같은 판: 다음 층, 다시 도전, 처음 화면의 "이어서 하기". 새 판: 모험 시작, 처음부터, 층 고르기.
  기록부: 한마디를 모두가 같이 본다(사용자 요청, 2026-12-20). NET은 Firebase 실시간 데이터베이스 주소. 점검용(?preview)은 기록이 섞이지 않게 꺼 두고, 꺼져 있거나 연결이 안 되면 이 기기 기록(save.log, 10위까지)만 보인다.
- 규칙은 docs/firebase-rules.json. 새로 쓰기만 되고 고치거나 지울 수 없다. 그래서 같은 판을 다시 적으면 새 줄이 올라가고, 보여 줄 때 판마다 가장 나중 줄만 남긴다(점수 순 50줄) */
+ 규칙은 docs/firebase-rules.json. 새로 쓰기만 되고 고치거나 지울 수 없다. 그래서 같은 판을 다시 적으면 새 줄이 올라가고, 보여 줄 때 판마다 가장 나중 줄만 남긴다(점수 순 100줄, 사용자 결정 2026-12-30. 같은 판의 옛 줄이 섞이므로 250줄을 받아 추린다) */
 const NET=DEV?sessionStorage.getItem('net')||'':'https://gngcompany-ff4d7-default-rtdb.asia-southeast1.firebasedatabase.app';let net=null,netT=0,netOff=0;
 async function netSync(){if(!NET)return; // 못 보낸 기록을 보내고 목록을 새로 받는다
  if(Date.now()-netT<15000&&!save.out?.length)return;netT=Date.now();
  if(save.out)save.out=save.out.filter(q=>!q.h); // 없앤 특근 모드의 기록은 보내지 않는다
  try{while(save.out?.length){const{s,t,w,a,b,e,r}=save.out[0],q=await fetch(NET+'/log.json',{method:'POST',body:JSON.stringify({s,t,w,a,b,e,r,d:{'.sv':'timestamp'}})});if(q.status>=500)throw 0;save.out.shift();store()}
-  const q=await Promise.race([fetch(NET+'/log.json?orderBy=%22s%22&limitToLast=80'),new Promise((_,no)=>setTimeout(no,8000))]);if(!q.ok)throw 0;const M=new Map();
+  const q=await Promise.race([fetch(NET+'/log.json?orderBy=%22s%22&limitToLast=250'),new Promise((_,no)=>setTimeout(no,8000))]);if(!q.ok)throw 0;const M=new Map();
   for(const[k,v]of Object.entries(await q.json()||{})){const e={s:+v.s||0,t:String(v.t||'').slice(0,40),w:v.w==='bok'?'bok':'key',a:+v.a||1,b:+v.b||1,e:v.e?1:0,r:+v.r||0,d:+v.d||0},id=e.r||k,o=M.get(id);if(e.s>0&&!v.h&&(!o||e.d>o.d||e.d===o.d&&e.s>o.s))M.set(id,e)} // 판(r)마다 가장 나중 줄 하나. r이 없는 옛 줄은 따로
-  net=[...M.values()].sort((a,b)=>b.s-a.s||a.d-b.d).slice(0,50);netOff=0}catch(_){netOff=1}
+  net=[...M.values()].sort((a,b)=>b.s-a.s||a.d-b.d).slice(0,100);netOff=0}catch(_){netOff=1}
  if(mode==='title'&&pickF===2||(mode==='over'||mode==='end')&&said)logNew();else{const l=$('name')?.querySelector('label');if(l)l.innerHTML=nameMsg()}}
 const newRun=n=>({s:0,from:n,id:Date.now()*1e3+floor(random()*1e3)});let run=newRun(0),said=0;
 const live=()=>coins*100+Object.values(got).filter(v=>v==='S').length*1000, // 깨기 전이라 시간 보너스는 없다
  total=()=>run.s+(mode==='clear'||mode==='end'?score():live()),
  logList=()=>net||(save.log||[]).filter(q=>!q.h),logMine=()=>logList().find(q=>q.r&&q.r===run.id),logRest=()=>logList().filter(q=>q!==logMine()),
- logPts=()=>max(total(),logMine()?.s||0),logRank=s=>{const A=logRest(),i=A.findIndex(q=>s>q.s);return i<0?A.length:i},
+ logPts=()=>max(total(),logMine()?.s||0),logRank=s=>{const A=logRest(),i=A.findIndex(q=>s>=q.s);return i<0?A.length:i},
  logOk=()=>!dbg&&!run.dbg&&!run.solo&&total()>0&&(NET||logRank(logPts())<10),
  logAdd=t=>{const e={s:logPts(),r:run.id,t:t.trim().replace(/\s+/g,' ').slice(0,40)||'이름 없는 야근러',w:who(),a:FL[run.from].n,b:FL[fl].n,e:mode==='end'?1:0,d:Date.now()},put=(A,n)=>{A=A.filter(q=>!(q.r&&q.r===e.r));const i=A.findIndex(q=>e.s>q.s);A.splice(i<0?A.length:i,0,e);return A.slice(0,n)}; // 같은 판의 옛 줄은 이 줄로 바뀐다
-  save.log=put(save.log||[],10);if(net)net=put(net,50);if(NET)save.out=[...(save.out||[]).filter(q=>q.r!==e.r),e].slice(-20);store();netSync();return e.r},
+  save.log=put(save.log||[],10);if(net)net=put(net,100);if(NET)save.out=[...(save.out||[]).filter(q=>q.r!==e.r),e].slice(-20);store();netSync();return e.r},
  nameMsg=()=>`<b>지금 ${logRank(logPts())+1}위!</b><small>남겨주신 이름은 모두에게 보여요</small>`;
 const recLine=()=>{const b=sv().best[ix()];return '점수 '+num(score())+(dbg||!b?'':newSc?' · 최고 점수!':' (최고 '+num(b.s)+')')+'\n'+recTime()};
 const recTime=()=>{const b=sv().best[ix()];return dbg?'':newRec?'새 기록! '+mmss(b.f):b?'최고 기록 '+mmss(b.f)+' ('+WHO[b.w]+')':''};
@@ -1749,7 +1749,7 @@ const countUp=(el,to)=>{ // 점수가 0부터 올라간다(약 0.8초, roll()). 
   if(q<1)requestAnimationFrame(go);else{el.classList.add('up')}};requestAnimationFrame(go)};
 const head=(el,w)=>{const im=art(w,'idle');if(!im){face(el,w);return}const s=im.width/24,x=el.getContext('2d'),bk=w==='bok',[X,Y,W,H]=bk?[4,2,17,16]:[3,0,18,15];el.classList.toggle('rd',bk);el.width=W*s;el.height=H*s;x.imageSmoothingEnabled=false;x.drawImage(im,X*s,Y*s,W*s,(bk?13:H)*s,0,0,W*s,(bk?13:H)*s);if(bk)CHIN.forEach((r,j)=>[...r].forEach((q,i)=>{if(CHC[q]){x.fillStyle=CHC[q];x.fillRect(i*s,(13+j)*s,s,s)}}))}; // 대기 그림(24×24)의 머리 부분만. 복실이는 얼굴이 곧 몸이라 일자로 잘려 보여서, 팔다리 없이 아래를 둥글게 마무리한다(사용자 의견, 2026-12-23)
 const CHIN=['..affbbbbbbbbffa.','...ahffffffffha..','....aaaaaaaaaa...'],CHC={a:'#261932',b:'#fc4896',f:'#c52576',h:'#952052'}; // 복실이 얼굴 아래 3줄
-const logBox=hot=>{const o=document.createElement('ol');o.id='log';o.key=logKey();logList().forEach((q,i)=>{const l=document.createElement('li');l.className=(i===hot?'hot ':'')+(i<3?'r'+(i+1):'');l.style.setProperty('--i',min(i,9));l.innerHTML=`<b>${i+1}</b>${i?'<canvas></canvas>':'<i class="hold"><canvas></canvas></i>'}<span>${esc(q.t)}<small>${i?'':'<i class="ace">우수사원</i>'}${q.b+'층'+(q.e?' · 퇴근 성공!':'까지')}</small></span><em>${num(q.s)}</em>`;face(l.querySelector('canvas'),q.w==='bok'?'bok':'key');o.append(l)});$('acts').append(o)};
+const logBox=hot=>{const o=document.createElement('ol');o.id='log';o.key=logKey();const A=logList();A.forEach((q,i)=>{const l=document.createElement('li'),k=A.findIndex(z=>z.s===q.s); /* 같은 점수는 같은 순위(23, 23, 25). 우수사원 딱지와 왕관도 공동 1위 모두에게(2026-12-30) */l.className=(i===hot?'hot ':'')+(k<3?'r'+(k+1):'');l.style.setProperty('--i',min(i,9));l.innerHTML=`<b>${k+1}</b>${k?'<canvas></canvas>':'<i class="hold"><canvas></canvas></i>'}<span>${esc(q.t)}<small>${k?'':'<i class="ace">우수사원</i>'}${q.b+'층'+(q.e?' · 퇴근 성공!':'까지')}</small></span><em>${num(q.s)}</em>`;face(l.querySelector('canvas'),q.w==='bok'?'bok':'key');o.append(l)});$('acts').append(o)};
 const logKey=()=>JSON.stringify(logList().map(q=>[q.r,q.s,q.t,q.w,q.b,q.e])),
  logNew=()=>{ // 새 목록이 도착했을 때: 통째로 다시 그리면 등장 효과가 처음부터 반복돼 껌벅인다(사용자 제보, 2026-12-28). 이미 목록이 떠 있으면 바뀐 때만 효과 없이 갈아 끼운다
   const o=$('log');if(!o||mode==='title'&&$('msg').textContent){show();return}if(o.key===logKey())return;
