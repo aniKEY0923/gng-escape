@@ -341,7 +341,7 @@ const ROLL=[[523,659,784,1047],[698,880,1047,1397],[784,988,1175,1568]],
 const ding=(s,out)=>[1319,1760].forEach((f,i)=>tone(f,s+i*.1,.18,'triangle',.22,0,out)),
  lift=()=>{if(!ac||ac.state!=='running')return()=>{};const g=ac.createGain(),s=ac.currentTime+.02;g.connect(master);for(let i=0;i<24;i++)tone(700+i*21,s+i*.05,.04,'square',.06,0,g);ding(s+1.2,g);return()=>g.disconnect()};
 let rollOff=null;
-const sfx={bell:j=>{if(!ac)return;const n=ac.currentTime;for(const[a,v]of[[0,1],[.17,.8]])for(const[k,g,d]of[[1,.2,1.3],[2,.07,.9],[2.76,.1,.6],[5.4,.05,.22]])tone(1245*k,n+a,d,'sine',g*v);if(j)[523,659,784,1047,1319].forEach((f,i)=>tone(f,n+.42+i*.1,.12,'square',.07))},jump:()=>tone(300,0,.16,'square',.07,620),coin:()=>seq([988,1319],.06,'square',.06),stomp:()=>tone(260,0,.14,'triangle',.3,70),hurt:()=>tone(330,0,.35,'sawtooth',.12,80),box:()=>tone(170,0,.1,'square',.1,120),candy:()=>seq([523,659,784,1047],.07,'triangle',.2),sun:()=>seq([659,880,1109,1319,1760],.07,'triangle',.18),spring:()=>tone(180,0,.3,'triangle',.25,900),pow:()=>{tone(140,0,.45,'sawtooth',.07,1100);seq([392,523,659,784,1047,1319],.06,'square',.07)},powOff:()=>seq([659,440],.09,'triangle',.16)/* 카페인을 마실 때와 풀릴 때. 음악이 빨라지는 것(music의 pw)과 함께 쓴다(사용자 결정, 2026-12-30) */,cp:()=>seq([587,880],.1,'triangle',.2),zap:()=>tone(1400,0,.2,'sawtooth',.07,90),slam:()=>tone(120,0,.4,'sawtooth',.25,35),win:()=>seq([523,659,784,1047,988,1047,1319],.12,'square',.08),open:()=>tone(700,0,.1,'triangle',.08,420)};
+const sfx={bell:j=>{if(!ac)return;const n=ac.currentTime;for(const[a,v]of[[0,1],[.17,.8]])for(const[k,g,d]of[[1,.2,1.3],[2,.07,.9],[2.76,.1,.6],[5.4,.05,.22]])tone(1245*k,n+a,d,'sine',g*v);if(j)[523,659,784,1047,1319].forEach((f,i)=>tone(f,n+.42+i*.1,.12,'square',.07))},jump:()=>tone(300,0,.16,'square',.07,620),coin:()=>seq([988,1319],.06,'square',.06),stomp:()=>tone(260,0,.14,'triangle',.3,70),hurt:()=>tone(330,0,.35,'sawtooth',.12,80),box:()=>tone(170,0,.1,'square',.1,120),candy:()=>seq([523,659,784,1047],.07,'triangle',.2),sun:()=>seq([659,880,1109,1319,1760],.07,'triangle',.18),spring:()=>tone(180,0,.3,'triangle',.25,900),pow:()=>{tone(140,0,.45,'sawtooth',.07,1100);seq([392,523,659,784,1047,1319],.06,'square',.07)},powOff:()=>{tone(1100,0,.55,'sawtooth',.06,140);seq([1319,1047,784,659,523,392],.07,'square',.06)}/* 마실 때 소리(pow)를 거꾸로: 힘이 빠지며 내려간다(두 음짜리는 넘어지는 소리 같다는 사용자 의견, 2026-12-30) *//* 카페인을 마실 때와 풀릴 때. 음악이 빨라지는 것(music의 pw)과 함께 쓴다(사용자 결정, 2026-12-30) */,cp:()=>seq([587,880],.1,'triangle',.2),zap:()=>tone(1400,0,.2,'sawtooth',.07,90),slam:()=>tone(120,0,.4,'sawtooth',.25,35),win:()=>seq([523,659,784,1047,988,1047,1319],.12,'square',.08),open:()=>tone(700,0,.1,'triangle',.08,420)};
 const songs=[ // [코드 진행(반음), 멜로디(반음, null=쉼)]
  [[0,9,5,7],[12,null,16,19,null,16,14,null, 21,null,19,16,null,12,14,null, 17,null,21,24,null,21,19,null, 23,21,19,null,14,null,19,null]],
  [[-3,5,0,-5],[9,null,null,12,16,null,null,null, 17,null,16,null,12,null,null,null, 16,null,null,19,12,null,null,null, 11,null,14,null,7,null,null,null]],
@@ -449,7 +449,7 @@ function build(n){
  if(n==='f17'){ // 17층: 컨퍼런스홀(사내 전략 발표 행사장). 무대 조명이 비추는 발판만 밟힌다. 홍보 스튜디오(사무직 느낌이 안 남) → 대강당(학교 강당 같음) → 컨퍼런스홀(사용자 의견, 2026-12-21~22)
   g(0,28);sg(3,'조명이 비춰야 밟을 수 있어요');s(8,8,'PPPPPPPPPP');s(8,7,'oo.oo.oo');sp(12.5,3.5,0,4.6);s(20,10,'ooo');e('j',25);s(32,9,'PPPPPPPPPPPP');s(33,8,'oo..oo..oo');sp(37.5,4);
   g(46,66);cp(47);s(51,7,'?c?');e('n',54,2.5,49);e('f',56);s(60,10,'^^');s(60,7,'oo');e('d',63);e('j',64);s(68,9,'PPPPPP');s(69,8,'oooo');sp(70.5,2);s(75,7,'PPPPPP');s(76,6,'oooo');sp(77.5,2,110);s(78,4,'S');s(82,9,'===');
-  g(86,110);cp(88);s(92,7,'c?H?c');e('d',98);lz(103);e('u',108);s(114,9,'PPPPPPPPPPPPPP');s(115,8,'ooo..oo..ooo');sp(117,3);sp(124,3,224);
+  g(86,110);cp(88);s(92,7,'c??c');s(137,7,'H');e('d',98);lz(103);e('u',108);s(114,9,'PPPPPPPPPPPPPP');s(115,8,'ooo..oo..ooo');sp(117,3);sp(124,3,224);
   g(131,158);cp(132);e('b',138,7);s(141,10,'J');s(144,4,'=====');s(144,3,'ooooo');s(151,3,'S');e('d',149);e('f',152);s(155,10,'^^');s(160,9,'PPPP');sp(161.5,0,0,5,1);s(165,7,'PPPP');sp(166.5,0,70,5,1);s(166,6,'oo');s(167,4,'S');s(170,8,'===');
   g(174,209);cp(176);s(181,7,'c?c?c');e('j',185);s(188,10,'^^^^');s(187,8,'PPPPPP');sp(189.5,1.5);s(188,7,'oooo');e('u',193);e('d',196);gt(202);
  }else if(n==='f18'){ // 18층: 외부물류창고(밤의 야적장, 크레인에 매달린 컨테이너가 움직이는 발판). 옆바람(gust)이 몸을 민다. 2026-12-22 외벽 곤돌라에서 바꿈(사용자 결정)
@@ -513,7 +513,7 @@ function build(n){
   g(157,206);cp(159);bl(164,174,-1);s(166,7,'?c?');s(170,10,'ooo');e('j',177);s(180,10,'J');s(183,4,'=====');s(183,3,'ooooo');s(185,1,'S');e('f',187);e('b',191,7);bl(189,196,1);gt(200);
  }else if(n==='f5'){ // 5층: 정전
   L.dark=1;g(0,34);sg(4,'불이 꺼지면 빛나는 코인을 따라가세요!');s(8,10,'oooo');s(15,7,'?c?');e('j',20);s(24,10,'^^');s(24,7,'oo');e('f',30);s(35,8,'ooo');
-  g(39,50,9);s(41,8,'ooo');e('j',47,8);s(51,7,'ooo');g(54,76);cp(56);s(60,7,'c?H');s(66,10,'J');s(69,4,'=====');s(69,3,'ooooo');s(75,2,'S');e('u',73);s(77,7,'oooo');
+  g(39,50,9);s(41,8,'ooo');e('j',47,8);s(51,7,'ooo');g(54,76);cp(56);s(60,7,'c?');s(96,7,'H');s(66,10,'J');s(69,4,'=====');s(69,3,'ooooo');s(75,2,'S');e('u',73);s(77,7,'oooo');
   g(81,100);s(84,10,'ooo');e('b',88,7);s(91,10,'^^');s(91,7,'oo');e('j',97);s(102,9,'===');s(102,8,'ooo');s(107,7,'===');s(107,6,'ooo');s(112,5,'===');s(112,4,'ooo');s(116,3,'S');s(116,8,'===');
   g(120,146);cp(122);s(127,7,'?c?');e('f',130);e('j',136);g(139,142,9);s(139,8,'oooo');wd(150,3,4,14);s(150,7,'ooo');s(150,5,'ooo');
   g(157,211);cp(159);e('b',167,7);s(169,7,'c?c?c');s(176,10,'^^');s(176,7,'oo');e('u',181);s(184,10,'J');s(187,4,'====');s(187,3,'oooo');s(192,3,'S');e('j',197);s(198,10,'ooo');gt(204);
@@ -534,12 +534,12 @@ function build(n){
   g(0,22);sg(4,'점프할 때마다 발판이 바뀌어요');s(8,10,'ooo');e('j',15);s(24,9,'BBB');s(24,8,'ooo');s(30,8,'AAA');s(30,7,'ooo');s(36,8,'BBB');s(36,7,'ooo');s(41,9,'AAA');
   g(45,68);cp(47);s(50,7,'?c?');e('f',55);s(59,8,'AAA');s(64,6,'BBB');s(65,4,'S');e('j',63);s(70,9,'BBB');s(75,7,'AAA');s(75,6,'ooo');s(80,5,'BBB');s(80,4,'ooo');s(86,7,'AAA');s(86,6,'ooo');s(90,9,'BBB');
   g(94,116);cp(96);s(100,7,'c?c');e('b',104,7);s(108,10,'^^');s(108,7,'oo');e('u',113);wd(120,3,4,14);s(120,8,'ooo');s(120,6,'ooo');s(124,8,'BBB');
-  g(128,150);cp(130);s(134,7,'?H?');e('d',137);s(141,10,'J');s(144,4,'====');s(144,3,'oooo');s(150,3,'S');s(152,9,'BBBB');s(152,8,'oooo');s(158,8,'AAAA');s(158,7,'oooo');s(164,9,'BBBB');
+  g(128,150);cp(130);s(134,7,'??');s(176,7,'H');e('d',137);s(141,10,'J');s(144,4,'====');s(144,3,'oooo');s(150,3,'S');s(152,9,'BBBB');s(152,8,'oooo');s(158,8,'AAAA');s(158,7,'oooo');s(164,9,'BBBB');
   g(169,217);cp(171);s(181,7,'c?c?c');e('f',184);s(188,10,'^^');s(188,7,'oo');e('d',194);s(197,8,'AAA');s(202,6,'BBB');s(203,4,'S');gt(210);
  }else if(n==='f10'){ // 10층: 종이비행기 타기
   g(0,20);sg(4,'기획서로 접은 비행기예요. 올라타요!');s(8,10,'ooo');e('j',14);pl(18,52,9,1.7,3);s(27,7,'ooo');s(34,7,'ooo');s(41,7,'ooo');
   g(49,70);cp(51);s(55,7,'?c?');e('f',60);e('d',65);pl(68,104,9,1.8,3);pl(70,104,6,2.2,2);s(78,8,'ooo');s(84,5,'ooooo');s(87,3,'S');s(93,8,'ooo');
-  g(101,124);cp(103);s(107,7,'c?H?c');e('b',113,6);wt(114,122);s(118,10,'^');pl(122,154,8,1.9,3);s(131,7,'ooo');e('b',139,3);s(137,5,'S');s(143,7,'ooo');
+  g(101,124);cp(103);s(107,7,'c??c');s(64,7,'H');e('b',113,6);wt(114,122);s(118,10,'^');pl(122,154,8,1.9,3);s(131,7,'ooo');e('b',139,3);s(137,5,'S');s(143,7,'ooo');
   g(151,172);cp(153);s(157,7,'?c?');e('u',160);s(163,10,'J');s(166,4,'====');s(166,3,'oooo');pl(170,195,8,1.7,2);s(178,7,'ooo');s(184,6,'S');
   g(191,219);cp(193);s(199,7,'c?c');e('d',201);e('f',206);gt(212);
  }else if(n==='f11'){ // 11층: 기송관. 관을 타야만 높은 벽을 넘는다. 입구에서 가위가 드나드니 들어갔을 때 탄다. 느린 가위 → 미는 벨트 → 구덩이 한가운데 → 빠른 가위(사용자 결정, 2026-12-22: 지름길 갈래는 빼고 타이밍 하나만). 가위 주기는 200·165·150·130 → 170·140·125·112프레임, 탈 수 있는 틈은 1.75·1.25·1·0.8초(조금 더 어려워도 된다는 사용자 의견, 2026-12-25)
@@ -693,7 +693,7 @@ function gateStep(){const q=L.gate;if(!q||q.lock)return; // 다가가면 문이 
 function step(){
  t++;banner>0&&banner--;
  if(shake>0)shake--;
- for(let i=parts.length;i--;){const q=parts[i];q.x+=q.vx;q.y+=q.vy;q.vy+=q.up?0:.16;q.a-=.028;if(q.a<=0)parts.splice(i,1)}
+ for(let i=parts.length;i--;){const q=parts[i];if(q.sh!=null){q.n++;if(solid(at(floor(q.x/T),floor((q.y+6)/T)))){q.on=1}else{q.on=0;q.x+=q.vx+cos(q.n*.11+q.sh)*1.5;q.y+=q.vy;q.vx*=.96;q.vy=min(q.vy+.09,1.9)}q.a-=.02;if(q.a<=0)parts.splice(i,1);continue}q.x+=q.vx;q.y+=q.vy;q.vy+=q.up?0:.16;q.a-=.028;if(q.a<=0)parts.splice(i,1)}
  for(let i=pops.length;i--;){pops[i].y-=.7;if(--pops[i].a<=0)pops.splice(i,1)}
  for(const[i,q]of L.pu.entries()){const d=p.on?.pu===i?p.on.d:0;if(d){if(p.on.d*q.q<.05&&t%6===0)tone(180,0,.04,'square',.03,140);q.q=clamp(q.q+d/34,-1,1)}else q.q=abs(q.q)<1/80?0:q.q-sign(q.q)/80}
  for(const m of L.mv){const[nx,ny]=mvAt(m,t),wrap=m.lp&&m.x!=null&&(m.d<0?nx>m.x:nx<m.x);m.dx=wrap?0:nx-(m.x??nx);m.dy=ny-(m.y??ny);m.x=nx;m.y=ny;if(wrap&&p.on===m)p.on=null}
@@ -738,7 +738,7 @@ function step(){
  p.sq+=p.sq>0?-1:p.sq<0?1:0;p.run+=abs(p.vx)*.075;if(p.inv>0)p.inv--;
  if(gauge>=GN&&hearts<3&&hearts>0&&!p.inv){hearts++;gauge=0;sfx.candy();puff(p.x+9,p.y+10,12,'#ff8fb0',3,4);pop(p.x+9,p.y-10,'야근수당 '+GN+'개! 체력 +1')}
  if(p.pow>0){if(!--p.pow)sfx.powOff();if(t%2===0)parts.push({x:p.x+9+(random()-.5)*34,y:p.y+p.h-random()*30,vx:(random()-.5)*.8,vy:-1.5-random()*2,r:2+random()*2.5,a:1,up:1,col:random()<.5?'#ff8a2a':'#ffe14a'})} // 에너지드링크 무적: 불씨가 위로 튄다
- for(const k in crumb)if(++crumb[k]>190)delete crumb[k];
+ for(const k in crumb){if(++crumb[k]===29){const[a,b]=k.split(',');if(b&&at(+a,+b)==='~')for(let i=0;i<5;i++)parts.push({sh:random()*6,n:0,x:a*T+4+i*6,y:b*T+4+random()*10,vx:(random()-.5)*2.4,vy:-1.6*random(),a:1.5+random()*.5,col:i%3?0:1})}if(crumb[k]>190)delete crumb[k]} // 무너지면 서류가 낱장으로 좌우로 흔들리며 떨어진다(사용자 아이디어, 2026-12-30). 맞아도 아무 일 없다
  /* 타일 접촉 */
  for(let y=floor((p.y+4)/T);y<=floor((p.y+p.h-1)/T);y++)for(let x=floor((p.x-2)/T);x<=floor((p.x+p.w+2)/T);x++){
   const k=y<0?'.':at(x,y);
@@ -1288,6 +1288,7 @@ function outside(R,S,G,rep){ // 바깥 배경: 18층 외부물류창고, 19층 �
 function portrait(x,G){rr(x+29,G-92,28,15,4,'#14101e');po('#fff',x+38,G-92,x+48,G-92,x+43,G-84);ci(x+43,G-102,13,'#8f8488');ci(x+42,G-103,11.5,'#b3a8aa');rr(x+33,G-106,20,6,1,'#14101e');po('#f0b63c',x+35,G-113,x+34,G-121,x+39,G-117,x+43,G-122,x+47,G-117,x+52,G-121,x+51,G-113)}
 const QM=['.####.','##..##','##..##','....##','...##.','..##..','..##..','......','..##..','..##..']; // 물음표 도트
 /* 튀어 오르는 회전의자(J)와 헬스장 짐볼: 중요한 장치라 동전처럼 진한 외곽선 도트로 또렷하게(사용자 의견, 2026-12-29). q: 밟은 뒤 용수철이 늘어난 길이 */
+const SHEET=[['...KKKKK','..KWTTWK','..KWWWK.','.KWTTWK.','.KWWWK..','KKKKKK..'],['........','.KKKKKK.','KWTTTTWK','KWWWWWWK','.KKKKKK.'],['KKKKK...','KWTTWK..','.KWWWK..','.KWTTWK.','..KWWWK.','..KKKKKK']],SHC={K:'#6f6a96',W:'#fffdf4',T:'#a9abd0'},SHR={...SHC,T:'#e8483f'}; // 흩날리는 낱장: 기운 모양 셋을 번갈아. 위험해 보이지 않게 외곽선은 옅게
 const /* 무너지는 서류 묶음(~): 임시 그림 같다는 사용자 의견으로 진한 외곽선 도트로(2026-12-30) */PAPER=['..KKKKKKKKKKKKK.','.KWWWWRRWWWWWWWK','KWTTTWRRWTTTTWK.','KWWWWWRRWWWWWWK.','KKKKKKrrKKKKKKK.','KLLLLLrrLLLLLLLK','.KWWWWrrWWWWWWK.','KLLLLLrrLLLLLLK.','.KKKKKKKKKKKKK..'],PAC={K:'#1d1233',W:'#fffdf4',L:'#c3c6e6',T:'#9a9cc4',R:'#e8483f',r:'#b52a3a'};
 const SEAT=['..KKKKKKKKKKKK..','.KLLLLLLLLLLLLK.','KLWWLSSSSSSSSSSK','KSSSSSSSSSSSSDDK','.KDDDDDDDDDDDDK.','..KKKKKKKKKKKK..'],SPRG=['.....KGGGGK.....','.....KggggK.....'],LEGS=['..KKKKKKKKKKKK..','.KBBBBBBBBBBBBK.','.KKKKKKKKKKKKKK.','.KwK...KK...KwK.'];
 let /* 분홍: 모든 배경에서 가장 잘 보이고 짐볼과도 같은 색 */STC={K:'#1d1233',W:'#ffffff',L:'#ffc4dc',S:'#ff6fa8',D:'#c23a78',G:'#fff6dc',g:'#a9b2c8',B:'#8a93a8',w:'#5d6680'};
@@ -1428,7 +1429,7 @@ function scene(){
  if(clearT&&L.gate){const{x,y}=L.gate,o=clearT>70?max(0,24-(clearT-70)*1.6):L.gate.o||0; // 엘리베이터 안: 오른쪽 문과 벽이 몸을 가리고, 닫힐 때는 왼쪽 문도 앞을 지난다
   rr(x+35+o,y-84,33-o,84,0,'#b5bccb');rr(x+35+o,y-84,2,84,0,'#8a93a8');rr(x+68,y-104,8,104,3,'#8a93a8');rr(x+68,y-90,3,90,0,'#6f7890');if(clearT>70){rr(x,y-84,33-o,84,0,'#c9ced9');rr(x+4,y-80,4,76,0,'#e6eaf2')}
   for(const e of L.en)if(!e.pp&&e.x+e.w>x-20&&e.x<x+88)foe(e)} // 몬스터는 늘 엘리베이터보다 앞에(문과 벽을 덧그릴 때 잘려 보인다는 사용자 의견, 2026-12-25)
- for(const q of parts){c.globalAlpha=clamp(q.a,0,1);ci(q.x,q.y,q.r,q.col)}c.globalAlpha=1;
+ for(const q of parts){c.globalAlpha=clamp(q.sh!=null?q.a*2.5:q.a,0,1);if(q.sh!=null){const w=sin(q.n*.11+q.sh),k=q.on?1:w>.45?0:w<-.45?2:1;dots(SHEET[k],ev(q.x)-8,ev(q.y)-6,q.col?SHR:SHC)}else ci(q.x,q.y,q.r,q.col)}c.globalAlpha=1;
  const urg=one('urgent');if(urg){ // V3(Codex): 보스 착지 충격파 → 양쪽으로 날아가는 "긴급 업무" 메일. 충돌 영역(18×18)·속도·피해는 그대로
   if(boss&&boss.st==='slam'&&bi().ai==='stamp'){const X=boss.x+56,Y=11*T;for(let i=0;i<14;i++)rr(X-56+i*8,Y-6,8,6,0,i%2?'#fff8ee':'#e5233f'); // 내려찍기 예고: 바닥 붉은 띠, 양쪽 화살표, 말풍선
    for(const s of[-1,1]){c.save();c.translate(X+s*(63+floor(t/5)%3*3),Y-12);c.scale(s,1);for(const j of[0,14]){po('#331536',j,-12,j+8,-12,j+20,0,j+8,12,j,12,j+10,0);po('#ff2547',j+4,-10,j+8,-10,j+18,0,j+8,10,j+4,10,j+13,0)}c.restore()}
@@ -1523,7 +1524,7 @@ const ev=v=>Math.round(v/2)*2,dots=(M,X,Y,C)=>M.forEach((r,j)=>{for(let i=0;i<r.
 function hud(){
  const GW=vw>=560?100:60,hx=ev(hr)-82,gx=hx-6-GW,up=gx-31-100-sl>=190; // 왼쪽: 열쇠와 남은 시간. 오른쪽: 야근수당 → 막대 → 하트(막대가 차면 바로 옆 하트가 찬다, 사용자 요청 2026-12-27). up: 가운데가 넓어 보스 체력을 맨 위에 둘 수 있음
  {const r=left(),u=paid(2),q=ceil(r*(1-u)),red=q<=10&&!clearT;dots(WATCH,ev(sl)+8,42,{K:'#1d1233',a:'#ffc4b8',b:'#e8483f',c:'#b52a3a',d:'#b5cee1',f:'#697598',e:red?'#ff8a7f':'#fff6dc'});txt(String(q),ev(sl)+37,63,18,red&&t%30<15?'#ff5a4f':'#fff6dc','left')} // 남은 시간
- if(hearts!==hudH){if(hearts>hudH)hudHT=t;hudH=hearts}const gi=gauge>=GN?(hearts>2?0:2-hearts):-1,HC=on=>on?{K:'#1d1233',R:'#e8483f',W:'#ffc4b8',D:'#b52a3a'}:{K:'#1d1233',R:'#6a5a7a',W:'#8a7a9a',D:'#584868'};for(let i=0;i<3;i++){if(i===gi)continue;const z=i!==3-hearts||t<hudHT?0:ev(sin(clamp((t-hudHT)/20,0,1)*Math.PI)*6);dots(HEART,hx+i*28,14-z,HC(i>=3-hearts))}if(gi>=0){const q=t%54,b=q<7||q>=13&&q<20,X=hx+gi*28,full=gi>=3-hearts,C=HC(full);if(b)dots(HEARTB,X-2,12,full?{...C,R:'#ff5f6a',W:'#fff6fa'}:{...C,R:'#a08cb4'});else dots(HEART,X,14,C)} /* 막대가 다 차면 다음에 채워질 하트가 제자리에서 심장처럼 두 번씩 두근두근한다. 커져도 옆 하트를 침범하지 않게 1도트만(두 겹 빛은 더미 같고 옆을 침범한다는 사용자 의견, 2026-12-30) */ // 막대에 가까운 하트부터 비고, 채워지면 톡 튄다
+ if(hearts!==hudH){if(hearts>hudH)hudHT=t;hudH=hearts}const gi=gauge>=GN?(hearts>2?0:2-hearts):-1,HC=on=>on?{K:'#1d1233',R:'#e8483f',W:'#ffc4b8',D:'#b52a3a'}:{K:'#1d1233',R:'#6a5a7a',W:'#8a7a9a',D:'#584868'};for(let i=0;i<3;i++){if(i===gi)continue;const z=i!==3-hearts||t<hudHT?0:ev(sin(clamp((t-hudHT)/20,0,1)*Math.PI)*6);dots(HEART,hx+i*28,14-z,HC(i>=3-hearts))}if(gi>=0){const b=t%60<9,X=hx+gi*28,full=gi>=3-hearts,C=HC(full);if(b)dots(HEARTB,X-2,12,full?C:{...C,R:'#a08cb4'});else dots(HEART,X,14,C)} /* 막대가 다 차면 다음에 채워질 하트가 제자리에서 1초에 한 번 쿵, 쿵 정박으로 뛴다(두 번씩 뛰고 색까지 번쩍이던 것은 과하다는 사용자 의견, 2026-12-30). 커져도 옆 하트를 침범하지 않게 1도트만(두 겹 빛은 더미 같고 옆을 침범한다는 사용자 의견, 2026-12-30) */ // 막대에 가까운 하트부터 비고, 채워지면 톡 튄다
   {if(coins!==hudC){if(coins>hudC)hudT=t;hudC=coins}const u=clamp(1-(t-hudT)/12,0,1)*(t>=hudT?1:0),z=sin(u*Math.PI);txt(String(ceil(coins*(1-paid(0)))),gx-13,58-z*3,18,u>0||paid(0)>0&&paid(0)<1?GB[2]:'#fff6dc','center')} // 이 층에서 모은 야근수당 개수: 막대가 다 찬 뒤에도 쌓이는 게 보이게(사용자 의견, 2026-12-26). 먹으면 톡 튄다
  pill(gx-10,18,GW+10,16,'#1d1233'); /* 막대 바탕은 코인보다 먼저, 왼쪽 끝은 코인 뒤로 숨긴다(깎인 모서리가 애매한 턱으로 보인다는 사용자 의견, 2026-12-30) */ 
  {const w=ev((GW-4)*gauge/GN);if(w>0){pill(gx-8,20,w+10,12,GB[0]);c.fillStyle=GB[1];c.fillRect(gx-6,20,w+6,2);c.fillStyle=GB[5];c.fillRect(gx-6,30,w+6,2)} /* 노란 칸은 코인 뒤에서부터 채운다(코인 옆의 검은 틈이 애매하다는 사용자 의견, 2026-12-30) */if(gauge>=GN){const X=ev(gx-16+(GW+24)*min(1,t%96/48));c.save();c.beginPath();c.rect(gx-6,20,GW+2,12);c.clip();for(let j=0;j<6;j++){c.fillStyle=GB[1];c.fillRect(X+10-j*2,20+j*2,14,2);c.fillStyle='#ffffff';c.fillRect(X+14-j*2,20+j*2,6,2)}c.restore()}}if(one('item_coin'))blit(one('item_coin'),'_',gx-13,40,30);else{ci(gx-14,26,13,'#1d1233');ci(gx-14,26,10,'#5fe0d4');ci(gx-18,23,2.2,'#e6fffb')} // 막대는 코인과 같은 노랑, 곧 채워질 하트 테두리는 분홍(GB, 사용자 의견, 2026-12-29). 다 차면 색은 그대로 두고 빛이 왼쪽에서 오른쪽으로 흐르고, 이어서 다음에 채워질 하트의 테두리가 빛난다(노랑으로 바뀌던 것을 사용자 의견으로 바꿈, 2026-12-28). // 야근수당 게이지: 다 차면 체력 1칸. 민트 하트가 체력 하트와 헷갈려 민트 코인으로 바꿈(사용자 의견, 2026-12-26)
