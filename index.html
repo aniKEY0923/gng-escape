@@ -16,7 +16,7 @@
 #album img,#album canvas{position:absolute;inset:0;width:100%;height:100%}#album canvas{image-rendering:pixelated}
 @keyframes kb0{from{transform:scale(1.16)}}@keyframes kb1{from{transform:scale(1.1) translateX(4%)}}@keyframes kb2{from{transform:scale(1.22) translate(7%,-3%)}}@keyframes kb3{from{transform:scale(1.2) translateY(7%)}}
 #album.fin .ph{transform:translate(calc(var(--S)*var(--x)),calc(var(--S)*var(--y))) rotate(var(--r)) scale(.465);box-shadow:0 0 0 12px #fff6dc,0 14px 0 12px #0d0820}
-#album em{font-style:normal;font-size:clamp(15px,min(2.4vh,4.2vw),22px);line-height:1.4;margin-top:calc(min(4vh,30px)*-.6);white-space:pre}#album em span{display:inline-block;opacity:0}#album.say em span{opacity:1;animation:ltr .4s calc(var(--d,.17s)*13 + .25s + var(--i)*var(--d,.17s)*.32) cubic-bezier(.3,1.5,.5,1) both,wav2 2.2s calc(var(--d,.17s)*20 + 1.1s + var(--i)*.06s) ease-in-out infinite}#album em svg{display:block;height:1.15em;margin:0 0 -.2em .25em;shape-rendering:crispEdges}@keyframes wav2{0%,30%,100%{transform:none}14%{transform:translateY(-5px)}} /* 아랫줄도 한 글자씩 톡톡, 이어서 물결(사용자 요청, 2026-12-29) */
+#album em{font-style:normal;font-size:clamp(15px,min(2.4vh,4.2vw),22px);line-height:1.4;margin-top:calc(min(4vh,30px)*-.6);white-space:pre}#album em span{display:inline-block;opacity:0}#album.say em span{opacity:1;animation:ltr .4s calc(var(--d,.17s)*10 + .25s + var(--i)*var(--d,.17s)*.32) cubic-bezier(.3,1.5,.5,1) both,wav2 2.2s calc(var(--d,.17s)*17 + 1.1s + var(--i)*.06s) ease-in-out infinite}#album em svg{display:block;height:1.15em;margin:0 0 -.2em .25em;shape-rendering:crispEdges}@keyframes wav2{0%,30%,100%{transform:none}14%{transform:translateY(-5px)}} /* 아랫줄도 한 글자씩 톡톡, 이어서 물결(사용자 요청, 2026-12-29) */
 #album b{font-size:clamp(20px,min(4.6vh,6.4vw),40px);line-height:1.3;font-weight:400;color:#ffe28a;white-space:pre;transition:opacity .25s}
 #album b span{display:inline-block;opacity:0}#album.say b span{opacity:1;animation:ltr .5s calc(var(--i)*var(--d,.17s)) cubic-bezier(.3,1.5,.5,1) both,wav 2.2s calc(var(--d,.17s)*9 + .9s + var(--i)*.09s) ease-in-out infinite} /* 한 글자씩 튀어나오고 물결친다(사용자 요청, 2026-12-26) */
 #album.say b .go2{animation-name:ltr2,wav}
@@ -296,7 +296,7 @@ const SLOTS=[...Object.keys(WHO).map(w=>[WHO[w],w,[['idle','대기'],['run1','�
  ['몬스터','foe',[['j','서류 뭉치'],['f','전화기'],['b','메일 폭탄'],['u','압정뭉치'],['d','스테이플러'],['x','가위'],['v','뚫어뻥'],['n','보안 드론'],['pin','뒤집힌 압정'],['task','떠넘긴 일감']]],
  ['아이템','item',[['coin','야근수당'],['key','숨은 아이템'],['coffee','커피'],['ramen','컵라면'],['drink','에너지드링크']]],
  ['배경','bg',[['title','첫 화면'],['0','1~4층'],['1','5~8층'],['2','9~12층'],['3','13~16층'],['4','17~20층']]]];
-const TX={title:['게임 제목','굿앤그컴퍼니'],intro:['첫 화면 이야기','악독한 굿앤그컴퍼니가\n{상대를} 야근지옥에 가뒀어요.\n밀린 야근수당을 챙겨 퇴근시키러 가요!'],boss3:['1번 보스 이름','북대리'],boss0:['2번 보스 이름','북팀장'],boss1:['3번 보스 이름','북부장'],boss4:['4번 보스 이름','북본부장'],boss:['5번 보스 이름','북대표'],s1:['8층 이름','팀장실'],s2:['12층 이름','부장실'],item:['숨은 아이템 이름','열쇠'],bubble:['구출된 친구의 말','드디어 퇴근이다!'],endT:['엔딩 제목','퇴근 성공!'],endM:['엔딩 메시지','{상대와} 함께 회사를 탈출했어요.'],endA:['앨범 첫 줄','{상대와} 무사히 퇴근했어요!'],endB:['앨범 둘째 줄','I LOVE MY JOB! 하지만 휴식도 소중해요💕']};
+const TX={title:['게임 제목','굿앤그컴퍼니'],intro:['첫 화면 이야기','악독한 굿앤그컴퍼니가\n{상대를} 야근지옥에 가뒀어요.\n밀린 야근수당을 챙겨 퇴근시키러 가요!'],boss3:['1번 보스 이름','북대리'],boss0:['2번 보스 이름','북팀장'],boss1:['3번 보스 이름','북부장'],boss4:['4번 보스 이름','북본부장'],boss:['5번 보스 이름','북대표'],s1:['8층 이름','팀장실'],s2:['12층 이름','부장실'],item:['숨은 아이템 이름','열쇠'],bubble:['구출된 친구의 말','드디어 퇴근이다!'],endT:['엔딩 제목','퇴근 성공!'],endM:['엔딩 메시지','{상대와} 함께 회사를 탈출했어요.'],endA:['앨범 첫 줄','{상대와} 무사히 퇴근!'],endB:['앨범 둘째 줄','I LOVE MY JOB! 하지만 휴식도 소중해요💕']};
 let artOn=0; // 기본 그림을 다 받았는지(최대 12초). 그 전에는 코드로 그린 임시 캐릭터를 그리지 않는다(새로고침할 때 흰 캐릭터가 잠깐 보인다는 사용자 의견, 2026-12-23)
 const IMG={},SRC={},ART={};let cfg={t:{},z:{}}; // IMG: 이 기기에서 바꾼 그림, ART: art/ 폴더 기본 그림
 /* art/ 폴더 기본 그림. 파일을 넣고 이름을 여기에 적으면 모든 사람에게 보인다 */
@@ -521,7 +521,7 @@ function build(n){
   s(181,10,'J');s(184,4,'=====');s(184,3,'ooooo');s(191,3,'S');e('d',186);lz(185,110);lz(189,30);cb(192);s(195,10,'ooo');lz(200,75);gt(208);
  }else if(n==='f7'){ // 7층: 미끄러운 바닥. 레이저는 서버실이 6층이던 때 섞어 둔 것이라 뺐다(사용자 의견, 2026-12-28)
   g(0,38);sg(4,'물걸레질한 바닥은 미끄러워요');wt(8,22);s(10,10,'oooooo');s(26,7,'?c?');e('j',28);wt(31,38);s(39,8,'ooo');
-  g(42,64);cp(44);wt(46,58);s(51,10,'^');s(50,7,'ooo');s(56,7,'c?c');e('v',61,10,53);s(60,10,'ooo');s(65,8,'ooo');g(69,73,9);wt(69,73,9);s(70,8,'ooo');g(77,81,8);wt(77,81,8);s(78,7,'ooo');g(85,89,7);wt(85,89,7);s(86,6,'ooo');s(87,3,'S');e('v',87.6,6);
+  g(42,64);cp(44);wt(46,58);s(51,10,'^');s(50,7,'ooo');s(56,7,'c?c');e('v',61,10,53);s(60,10,'ooo');s(65,8,'ooo');g(69,73,9);wt(69,73,9);s(70,8,'ooo');g(77,81,8);wt(77,81,8);s(78,7,'ooo');g(85,89,7);wt(85,89,7);s(86,6,'ooo');s(86,3,'S');e('v',87.6,6);
   g(93,118);cp(95);s(99,7,'?H?');e('u',102);wt(105,116);s(110,10,'^^');s(109,7,'oooo');bl(121,126,1,10);s(121,9,'oooooo');
   g(129,150);s(132,7,'c?c?');e('d',134);wt(140,150);s(144,10,'^');s(147,10,'ooo');mv(154,9,1.5,0);s(154,5,'S');
   g(158,213);cp(160);s(166,10,'J');s(169,4,'======');s(169,3,'oooooo');e('v',165);e('b',172,7);s(177,3,'S');wt(178,192);s(185,10,'^');s(184,7,'ooo');s(194,7,'?c?');e('d',198);gt(206);
