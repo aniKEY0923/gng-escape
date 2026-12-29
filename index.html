@@ -146,8 +146,8 @@ body.menu #pad{display:none} /* 메뉴가 떠 있는 동안(첫 화면, 죽은 �
 #panel.pz #acts .ts{min-height:40px;padding:4px;font-size:13px;border-style:dashed;background:none;color:#cfc6e0;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px){#panel.pz #acts{gap:7px}#panel.pz #card{padding:0 0 7px;gap:5px;margin:0}#card .ti{padding:3px 0;font-size:18px}#card .me .fc{width:36px;height:30px}#card .fc.rd{top:2px}#card .me .fc.rd{width:34px;height:32px}#card .top .fc.rd{width:28px;height:26px}#card .me .cf{width:24px;height:24px}#card .fn{font-size:16px}}
 @media (orientation:landscape) and (max-height:560px){
- #pad{position:absolute;inset:auto 0 0 0;height:auto;background:none;border:0;box-shadow:none;padding:0 22px 14px;pointer-events:none}
- #lr,#jump{pointer-events:auto;opacity:.72}#lr{height:84px}#jump{width:96px;height:96px;padding-bottom:22px;font-size:13px}#jump.on{padding-bottom:15px}
+ #pad{position:absolute;inset:auto 0 0 0;height:auto;background:none;border:0;box-shadow:none;padding:0 22px 10px;align-items:flex-end;pointer-events:none}
+ #lr,#jump{pointer-events:auto;opacity:.72}#lr{height:76px}#jump{width:84px;height:84px;padding-bottom:18px;font-size:12px}#jump.on{padding-bottom:12px}
  #panel{padding-top:12px}#panel h1{font-size:30px}#panel h1 br{display:none}#panel p{margin-top:4px;font-size:15px;max-width:none}
  #panel:not(.mid) #acts{max-width:760px;flex-wrap:nowrap}#panel:not(.mid) .go{flex:1.4 1 0}
  #who{max-width:420px}:is(#who,#acts .wr) button{min-height:44px;padding:2px 10px}:is(#who,#acts .wr) canvas{width:32px;height:32px}#panel:not(.mid) #acts:has(.nw){flex-wrap:wrap}#acts .nw{flex-wrap:nowrap}#acts .wr{flex:1.4 1 0}#acts .nw>button{flex:.6 1 0;white-space:nowrap;font-size:16px}#who:not([hidden])+#acts{margin-top:8px}
@@ -968,7 +968,9 @@ function princessStep(){const q=princess;if(!q||!q.free||endT)return;const D=des
 
 /* ========== 그리기 ========== */
 let vw=400,vh=448,sc=1,hr=286; // hr: 오른쪽 위 버튼 두 개의 왼쪽 끝. 체력 표시를 여기에 붙인다
-function size(){const b=cv.getBoundingClientRect(),d=min(2,devicePixelRatio||1);if(!b.width||!b.height)return;const W=floor(b.width*d),Q=floor(b.height*d);if(cv.width!==W||cv.height!==Q){cv.width=W;cv.height=Q}const as=b.width/b.height;vw=max(384,448*as);if(vw>1060)vw=1060;vh=vw/as;sc=cv.width/vw;hr=vw-116*vw/b.width}
+/* 가로 폰은 조작 버튼이 화면 위에 떠서 캐릭터 발과 몬스터를 가렸다(사용자 제보, 아이폰, 2026-12-29). 버튼이 바닥 윗면 아래에만 오게 모자란 만큼(padUp) 바닥을 더 보여 주며 장면을 올린다. PADH: 버튼 높이 84 + 아래 여백 10 + 틈 2 */
+const PADH=96,PADM=matchMedia('(orientation:landscape) and (max-height:560px) and (hover:none),(orientation:landscape) and (max-height:560px) and (pointer:coarse)');let padUp=0;
+function size(){const b=cv.getBoundingClientRect(),d=min(2,devicePixelRatio||1);if(!b.width||!b.height)return;const W=floor(b.width*d),Q=floor(b.height*d);if(cv.width!==W||cv.height!==Q){cv.width=W;cv.height=Q}const as=b.width/b.height;padUp=PADM.matches?Math.ceil(clamp((448*PADH-96*b.height)/max(80,b.height-PADH),0,96)/2)*2:0;vw=max(384,(448+padUp)*as);if(vw>1060)vw=1060;vh=vw/as;sc=cv.width/vw;hr=vw-116*vw/b.width}
 const el=(x,y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill()},
  ci=(x,y,r,f)=>el(x,y,r,r,f),
  rr=(x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()},
@@ -1079,7 +1081,7 @@ function dither(){ // 배경만 색 단계를 줄이고 바둑판 무늬로 섞�
 function back(cx,n){backArt(cx,n);if(c===low&&!(one('bg_'+n)&&mode!=='title'))dither()}
 function backArt(cx,n){
  if(one('bg_'+n)&&mode!=='title'){cover(one('bg_'+n),cx*.3);return}
- const S=STG[n],G=vh-96,L2=n===2,g=c.createLinearGradient(0,0,0,G);g.addColorStop(0,S.sky[0]);g.addColorStop(1,S.sky[1]);c.fillStyle=g;c.fillRect(0,0,vw,vh);
+ const S=STG[n],G=vh-96-padUp,L2=n===2,g=c.createLinearGradient(0,0,0,G);g.addColorStop(0,S.sky[0]);g.addColorStop(1,S.sky[1]);c.fillStyle=g;c.fillRect(0,0,vw,vh);
  const rep=(P,f,fn2)=>{const o=mode==='title'?(f===.3?129:f===.5?60-deskX()+vw/2:0)-vw/2:cx*f;for(let i=floor(o/P)-1;i*P-o<vw+P;i++)fn2(i*P-o,i)};
  if(L2&&!sunny)ci(vw*.7-cx*.02,G*.62,44,'#ffd08a');
  if(sunny>0){c.globalAlpha=sunny;const k=c.createLinearGradient(0,0,0,vh);k.addColorStop(0,'#2f9be0');k.addColorStop(1,'#ffe9a8');c.fillStyle=k;c.fillRect(0,0,vw,vh);
@@ -1279,7 +1281,7 @@ const QM=['.####.','##..##','##..##','....##','...##.','..##..','..##..','......
 function tiles(){
  const S=STG[stage],x0=floor(cam/T)-1,x1=x0+vw/T+3,y0=floor(camY/T);
  for(let x=x0;x<=x1;x++){
-  for(let y=y0;y<=H+eUp/T;y++){
+  for(let y=y0;y<=H+(eUp+padUp)/T;y++){
    const k=y<0?(stage===1||L.arena&&(x===L.wall||x===L.lw?.[0])&&L.m[0][x]==='#'?'#':'.'):y>=H?(x<0||x>=L.W?'#':L.m[H-1][x]==='#'?'#':'.'):at(x,y),X=x*T,Y=y*T;if(k==='.')continue;
    if(k==='#'||k==='w'){
     const up=y>0&&!solid(at(x,y-1))&&y<H;c.fillStyle=S.dirt;c.fillRect(X,Y,T+.6,T+.6);const h=hash(x*7+y*31);
@@ -1358,12 +1360,12 @@ function bossEdge(B){ // 보스가 화면 밖으로 거의 나가면 가장자�
  if(im){c.imageSmoothingEnabled=false;const k=im.width/64;c.drawImage(im,18*k,10*k,28*k,25*k,x,y,56,50)}po('#ffc928',X-r*2,y+16,X+r*5,y+25,X-r*2,y+34)}
 /* 결과 화면: 이름칸이나 기록에 둘이 가려지지 않게 장면을 통째로 올려 바닥을 메뉴 바로 위에 맞춘다(사용자 의견, 2026-12-28). 가로는 위쪽 글과 겹치므로 글 왼쪽에 둔다 */
 let eUp=0,eHush=0,eV=0,eW=0,eL=0;/* eV·eW: 결과 화면 직전의 화면 크기. 조작 버튼이 사라져 화면이 길어져도 장면이 툭 떨어지지 않고 제자리에 있게 그만큼 올려 둔다(사용자 의견, 2026-12-29) */function endCam(){ // eHush: 좁은 화면에서 말풍선이 위쪽 글과 겹치면 숨긴다
- if(mode!=='end'||!princess){eUp=eHush=0;eV=eL=vh;eW=vw;return}if(eL!==vh){if(eW===vw)eUp+=vh-eL;eL=vh}const vr=$('view').getBoundingClientRect(),ab=($('acts').getBoundingClientRect().top-vr.top)/vr.height*vh,mb=($('msg').getBoundingClientRect().bottom-vr.top)/vr.height*vh,fl0=11*T-H*T+vh,to=clamp(max(fl0-ab+12,eW===vw?min(vh-eV,fl0-105-mb):0),0,vh*.6);
+ if(mode!=='end'||!princess){eUp=eHush=0;eV=eL=vh;eW=vw;return}if(eL!==vh){if(eW===vw)eUp+=vh-eL;eL=vh}const vr=$('view').getBoundingClientRect(),ab=($('acts').getBoundingClientRect().top-vr.top)/vr.height*vh,mb=($('msg').getBoundingClientRect().bottom-vr.top)/vr.height*vh,fl0=11*T-H*T+vh-padUp,to=clamp(max(fl0-ab+12,eW===vw?min(vh-eV,fl0-105-mb):0),0,vh*.6);
  eUp+=(to-eUp)*.14;if(abs(to-eUp)<.5)eUp=to;const fy=fl0-to,mid=fy-100>mb;eHush=fy-150<mb;cam+=((vw>vh?(p.x+9+princess.x)/2-vw*(mid?.5:.17):clamp(p.x-vw*.5,0,L.W*T-vw))-cam)*.1} // 글 아래에 둘이 설 자리가 있으면 가운데(PC 화면에서 한쪽으로 치우쳐 보인다는 사용자 의견, 2026-12-29), 가로 폰처럼 낮으면 글 왼쪽
 function scene(){
  if(mode==='title'){poster();return}
  endCam();c.save();if(eUp)c.translate(0,-Math.round(eUp/PX)*PX);
- camY=c===low?H*T-low.canvas.height*PX:H*T-vh;back(cam,stage);
+ camY=(c===low?H*T-low.canvas.height*PX:H*T-vh)+padUp;back(cam,stage);
  c.save();c.translate(-(c===low?Math.round(cam/PX)*PX:cam)+(shake?sin(shake*9)*shake*.4:0),-camY+(shake?cos(shake*7)*shake*.4:0));
  if(p.fv>0){const k=min(1,p.fv/40);c.globalAlpha=.2*k;for(let i=0;i<12;i++){const a=t*.008+i*TAU/12,X=p.x+9,Y=p.y+14,R=1500;po(i%2?'#ffc928':'#ff8fb0',X,Y,X+cos(a)*R,Y+sin(a)*R,X+cos(a+.26)*R,Y+sin(a+.26)*R)}c.globalAlpha=1} // 점심시간 빛은 캐릭터에서 퍼진다(허공에서 나온다는 사용자 의견, 2026-12-26)
  if(L.lamp)hallDraw();
@@ -1419,6 +1421,7 @@ function scene(){
   if(p.ht>.4&&!(p.cz>0)&&!clearT){for(let i=0;i<(p.ht>.7?3:2);i++){const u=(t+i*13)%38;c.globalAlpha=1-u/38;rr(p.x+9+[-19,17,-13][i]+(i%2?u*.2:-u*.2),p.y-14+u*.55,4,6,0,'#8fe6ff')}c.globalAlpha=1} // 더우면 땀
  if(p.open){const x=p.x-8+p.f*(who()==='bok'?21:19),y=p.y+p.h-86;rr(x,y,34,5,2.5,'#1d1233');rr(x+1,y+1,32*p.gl/GL(),3,1.5,'#ffc928')} /* 우산 바로 위 */
  if(endT>60&&!eHush){const x=princess.x,y=princess.y-30;c.font='15px Galmuri11,sans-serif';{const w=max(60,c.measureText(tx('bubble')).width+24);rr(x-17-w/2,y-32,w,30,10,'#fff6dc')};po('#fff6dc',x-8,y-4,x+6,y-4,x,y+6);label(tx('bubble'),x-17,y-12,15,'#8a2638','center')}
+ if(padUp)for(let x=max(0,floor(cam/T)-1);x<=min(L.W-1,(cam+vw)/T+1);x++)if(L.m[H-1][x]!=='#'){rr(x*T,H*T,T+.6,padUp+T,0,'#120a24');rr(x*T,H*T,T+.6,4,0,'#2a1c48')} // 구덩이 아래로 더 보이는 자리는 어둡게 덮는다(숨어 있는 가위가 보이지 않게)
  c.restore();c.restore();if(L.dark)darkness();if(L.gust&&p.x>L.gust&&!clearT&&!endT)gustDraw();if(L.heat&&!endT&&mode!=='end')heatBar();if(mode!=='end')hud();
 }
 function gustDraw(){ // 옆바람: 예고(230~280)에는 가는 줄과 화살표, 부는 동안에는 굵은 줄
@@ -1427,9 +1430,9 @@ function gustDraw(){ // 옆바람: 예고(230~280)에는 가는 줄과 화살표
  if(w<.5&&u<330&&t%14<9){const x=vw/2,y=vh*.3;for(const q of[-22,0,22]){po('#1d1233',x+q-11*d,y-15,x+q+13*d,y,x+q-11*d,y+15);po('#8fe6ff',x+q-8*d,y-10,x+q+8*d,y,x+q-8*d,y+10)}txt('바람!',x,y+36,18,'#dff4ff')}}
 function heatDraw(){ // 서버실: 온도가 오를수록 방이 붉어지고 아지랑이가 는다. 냉각하면 파랗게 얼고 눈이 날린다
  if(!L.heat)return;const G=11*T,h=p.ht||0,z=p.cz||0,W=vw+40,X0=cam-20,Y=max(camY,-60);
- if(z>0){const k=min(1,z/40);c.globalAlpha=.34*k;rr(X0,camY,W,H*T-camY,0,'#4fc4ff');c.globalAlpha=.2*k;rr(X0,G-60,W,60,0,'#ffffff');rr(X0,G-24,W,24,0,'#ffffff');
+ if(z>0){const k=min(1,z/40);c.globalAlpha=.34*k;rr(X0,camY,W,vh+2,0,'#4fc4ff');c.globalAlpha=.2*k;rr(X0,G-60,W,60,0,'#ffffff');rr(X0,G-24,W,24,0,'#ffffff');
   for(let i=0;i<34;i++){const u=(t*(1.5+hash(i)*2)+hash(i+5)*500)%(G-Y),x=X0+((hash(i+9)*W-cam*.6+sin(u*.03+i)*12)%W+W)%W,q=floor(x/2)*2,y=floor((Y+u)/2)*2;c.globalAlpha=.9*k;if(i%3)rr(q,y,4,4,0,'#fff');else{rr(q-4,y,12,2,0,'#fff');rr(q+1,y-5,2,12,0,'#fff')}}c.globalAlpha=1}
- else if(h>0){c.globalAlpha=.05+.24*h+(h>.8?.06*sin(t*.35):0);rr(X0,camY,W,H*T-camY,0,'#ff4212');c.globalAlpha=.2*h;for(const q of[190,110,44])rr(X0,G-q,W,q,0,'#ff7a1e');
+ else if(h>0){c.globalAlpha=.05+.24*h+(h>.8?.06*sin(t*.35):0);rr(X0,camY,W,vh+2,0,'#ff4212');c.globalAlpha=.2*h;for(const q of[190,110,44])rr(X0,G-q,W,q,0,'#ff7a1e');
   for(let x=ceil(X0/26)*26;x<X0+W;x+=26){const s=hash(x);if(s>.2+h)continue;const u=(t*(1+s+h)+s*300)%230;c.globalAlpha=.65*sin(u/230*Math.PI)*min(1,h*2.5);for(let j=0;j<5;j++)rr(x+Math.round(sin((u+j*9)*.11)*2)*2,G-8-u-j*8,4,8,0,j%2?'#ffb35a':'#ffe0a0')}c.globalAlpha=1}
  for(const[i,q]of L.cb.entries()){if(abs(q.x-cam-vw/2)>vw)continue;const u=p.cb&1<<i,x=q.x,y=q.y; // 냉각 버튼: 노란 안전띠 받침에 큰 파란 단추
   if(!u){const a=sin(t*.12);c.globalAlpha=.22+.08*a;po('#8fe6ff',x-20,y-8,x+20,y-8,x+34,y-150,x-34,y-150);c.globalAlpha=1;const Q=y-66+a*4;po('#1d1233',x-15,Q-14,x+15,Q-14,x,Q+8);po('#5fd8ff',x-10,Q-11,x+10,Q-11,x,Q+3);for(const d of[0,1,2]){c.save();c.translate(x,Q-32);c.rotate(d*Math.PI/3);rr(-1.5,-11,3,22,0,'#e6fbff');c.restore()}}
@@ -1528,7 +1531,7 @@ function poster(){
  if(one('bg_title')){cover(one('bg_title'));return}
  const cx=vw/2,vr=$('view').getBoundingClientRect(),ab=(($('who').hidden?$('acts'):$('who')).getBoundingClientRect().top-vr.top)/vr.height;if(!pickF||!abR)abR=ab;const gy=min(vh*.78,abR*vh-30);
  logoY((gy-(dot()?104:134))/vh*vr.height);
- sunny=0;const oh=vh;vh=gy+98;back(0,1);vh=oh; // 가구 밑단(vh-96)을 첫 화면 바닥(gy+2)에 맞춘다
+ sunny=0;const oh=vh;vh=gy+98+padUp;back(0,1);vh=oh; // 가구 밑단(vh-96)을 첫 화면 바닥(gy+2)에 맞춘다
  const z=clamp(vh/480,.9,1.35),dx=deskX();p=p||{x:0};
  const hx=cx-min(vw*.26,150);{const S=STG[1];rr(0,gy+2,vw,vh,0,S.dirt);rr(0,gy+2,vw,9,0,S.top);rr(0,gy+11,vw,3,0,S.edge)}
  if(demo){c.save();c.translate(hx,gy+1);if(!dot()){c.scale(1.6*z,1.6*z)}demoDraw(demo);c.restore()}else{c.save();c.translate(hx,gy+1);c.scale(1.6*z,1.6*z);hero(0,0,{f:1,g:1,run:0,mv:0,open:0});c.restore()}
