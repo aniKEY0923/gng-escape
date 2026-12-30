@@ -591,7 +591,8 @@ function build(n){
  }
  L.lim=ceil((W+(L.arena?120:0))/5)*5; // 제한 시간(초). 0이 되면 죽는다(사용자 요청, 2026-12-21). 그래서 전(너비×0.5, 보스 +60)보다 넉넉히: 사람의 최고 기록이 4·6·9·10층은 한도에 닿고 12·16층은 넘었다
  L.food=m.flat().filter(k=>k==='f').length; // 점심시간에 먹을 음식 수
- const D={0:104,1:140,2:69,f3:161,f5:162,f7:163,f10:53}[n];if(D)m[10][D]='D'; // 몬스터가 모인 구간 앞의 에너지드링크. 10층은 엘리베이터 16칸 앞(196)이라 너무 늦다는 사용자 의견으로 첫 정수기 뒤로 옮김(2026-12-25)
+ const D={0:104,1:140,2:69,f3:161,f5:124,f7:97,f10:53}[n];if(D){m[8][D]='D';L.dk=D; // 드링크는 뛰어야 닿는 높이에 있고, 그 앞을 몬스터 떼가 막고 있다: 먹으면 쓸어버리고 못 먹으면 위기(사용자 의견, 2026-12-31). 떼는 주인공이 드링크 자리를 지날 때까지 기다린다. 드링크 없이도 지나갈 수 있게 밟을 수 있는 몬스터만 둔다
+  const N={0:7,1:8,2:8,f3:6,f5:7,f7:8,f10:8}[n],end=min(L.gate&&!L.gate.lock?L.gate.x/T-4:W,L.arena?L.arena[0]/T-3:W),Z='#><w';for(let x=D+5,i=0;i<N&&x<min(end,D+30);x++){let y=n===1?2:0;while(y<H&&m[y][x]!=='#'&&!Z.includes(m[y][x])&&!'c?H='.includes(m[y][x]))y++;if(y<8||y>11||!Z.includes(m[y][x])||[x-1,x,x+1].some(q=>'^J'.includes(m[y-1][q])))continue;e(i%3===2?'f':'j',x,y-1,D+.5);i++;x+=i%3?1:2}} // 몬스터가 모인 구간 앞의 에너지드링크. 10층은 엘리베이터 16칸 앞(196)이라 너무 늦다는 사용자 의견으로 첫 정수기 뒤로 옮김(2026-12-25)
  return L;
 }
 
@@ -620,7 +621,7 @@ function load(n,keep){
  if(n===FL.length-1&&L.arena){princess={x:(L.wall+6)*T,y:11*T-62,vy:0,free:0};L.gate=null} // 갇힌 친구는 마지막 층 보스 방 오른쪽 벽 너머에 있다(사용자 요청, 2026-12-20)
  spawn();cam=clamp(p.x-vw*.4,0,L.W*T-vw);
 }
-function spawn(){const q=L.cp[cpI],ox=p?p.x:0;p={x:q?q.x:2*T,y:(q?q.y:11*T)-28,w:18,h:28,vx:0,vy:0,f:1,on:null,g:0,co:0,gl:0,open:0,inv:q?60:0,run:0,sq:0};jBuf=0;
+function spawn(){const q=L.cp[cpI],ox=p?p.x:0;p={x:q?q.x:2*T,y:(q?q.y:11*T)-28,w:18,h:28,vx:0,vy:0,f:1,on:null,g:0,co:0,gl:0,open:0,inv:q?60:0,run:0,sq:0};jBuf=0;if(L.dk)L.m[8][L.dk]='D';
  if(boss&&orgs.length)p.x=L.arena[0]+7+T*[3,7,11,15].reduce((m,v)=>abs(L.arena[0]+v*T-ox)<abs(L.arena[0]+m*T-ox)?v:m)} // 북본부장전: 구멍에 빠지면 가장 가까운 멀쩡한 부서로
 const puff=(x,y,n,col,sp=3,r=4)=>{for(let i=0;i<n;i++)parts.push({x,y,vx:(random()-.5)*sp*2,vy:-random()*sp*1.4,r:r*(.5+random()*.8),a:1,col})};
 const pop=(x,y,s)=>pops.push({x,y,s,a:60});
@@ -760,7 +761,7 @@ function step(){
  for(let y=floor((p.y+4)/T);y<=floor((p.y+p.h-1)/T);y++)for(let x=floor((p.x-2)/T);x<=floor((p.x+p.w+2)/T);x++){
   const k=y<0?'.':at(x,y);
   if(k==='o'){L.m[y][x]='.';got[x+','+y]='.';giveCoin(x*T+16,y*T+16)}
-  else if(k==='D'){L.m[y][x]='.';got[x+','+y]='.';drink(x*T+16,y*T)}
+  else if(k==='D'){L.m[y][x]='.';drink(x*T+16,y*T)/* got에 적지 않는다: 다시 도전하면 드링크도 돌아온다(떼만 남으면 너무 어렵다) */}
   else if(k==='M'&&!(p.mb&mbit(x))){p.mb|=mbit(x);const nw=!(p.fv>0);sfx.bell(nw);shake=9;L.bt={x,t};pop(x*T+16,y*T-14,nw?'땡땡! 점심시간!':'땡땡!');p.fv=FV;puff(x*T+16,y*T+8,22,'#ffc928',5,4)}
   else if(k==='f'&&p.fv>0){L.m[y][x]='.';got[x+','+y]='f';giveCoin(x*T+16,y*T+16);const n=Object.values(got).filter(v=>v==='f').length;if(n===L.food){sfx.candy();hearts=3;pop(x*T+16,y*T-8,'완식! 체력 가득!')}else if(n%10===0)pop(x*T+16,y*T-4,'냠냠 '+n+'그릇')}
   else if(k==='S'){L.m[y][x]='.';got[x+','+y]='S';sfx.sun();puff(x*T+16,y*T+16,16,'#ffc928',4,5);pop(x*T+16,y*T,tx('item')+' 발견!')}
@@ -814,7 +815,7 @@ function step(){
   if(b.t>b.warn&&b.t<b.warn+16&&abs(p.x+9-b.x)<21&&p.y<b.y)hurt();if(b.t>b.warn+22)bolts.splice(i,1)}
  for(let i=waves.length;i--;){const w=waves[i];w.x+=w.v;if(w.x<L.arena[0]+8||w.x>L.arena[1]-8){waves.splice(i,1);continue}if(hit(p,{x:w.x-9,y:w.y-18,w:18,h:18}))hurt()}
  for(let i=shots.length;i--;){const q=shots[i];if(q.g)q.vy=min(q.vy+q.g,7);q.x+=q.vx;q.y+=q.vy;q.n++;if(q.n>260||q.y>11*T-4){puff(q.x,q.y,4,'#fff',2,3);shots.splice(i,1);continue}if(hit(p,{x:q.x-8,y:q.y-8,w:16,h:16})){shots.splice(i,1);hurt()}}
- if(L.arena){bossStep();taskStep();pileStep();orgStep()}
+ if(L.arena){bossStep();heapEnd(boss);taskStep();pileStep();orgStep()}
  /* 문 */
  gateStep();
  if(L.gate&&!L.gate.lock&&p.x>L.gate.x+6&&(p.g||p.x>=L.gate.x+39)){p.x=min(p.x,L.gate.x+39);p.open=0;/* 공중에서도 문 가운데를 넘지 않고 그 자리에서 내려온다(넘어갔다가 끌려온다는 사용자 의견, 2026-12-28) */clearT=1;sfx.win();const n=Object.values(got).filter(v=>v==='S').length;const V=sv();if(!run.dev)V.suns[ix()]=max(V.suns[ix()]||0,n);said=0;if(!run.dev&&!run.solo){V.top=max(reach(),FL[min(fl+1,FL.length-1)].n);V.open=FL[min(fl+1,FL.length-1)].n;save.run={lg:lgNow(),dd:run.dd||0,w:who(),s:run.s+score(),from:run.from,id:run.id,n:V.open>FL[fl].n?FL[min(fl+1,FL.length-1)].n:0,dbg:run.dbg||dbg}}store();rec()}
@@ -877,7 +878,7 @@ function stampAI(B,S,a,b,G,fast){
   if(B.c>=S.n&&B.n>gap*S.n+(S.rain?0:60)){B.st='aim';B.n=0;B.c=0;B.sl=0}
  }else if(B.st==='aim'){if(B.dr&&!bolts.length){B.dr=0;B.gd=B.hp;B.n=-150;pops.push({x:clamp(p.x+9,cam+60,cam+vw-60),y:p.y-16,s:'전부 피했다!',a:44});sfx.sun()}if(B.n<0){if(B.n===-105){B.cx=0;bsay(B,cupD(B)?CUPD:CUPS,165)}if(B.n===-70){const x=B.x+46,y=B.y+50;items.push({...(cupD(B)?{k:'drink',pw:150}:{k:'coffee'}),x,y,w:20,h:20,vx:(p.x+9<B.x+56?-1:1)*1.5,vy:-6});sfx.open();puff(x+10,y+10,14,'#ffe28a',4,4)}return} /* 안 맞고 피한 보상: 미리 알리지 않고, 해내면 잠깐 멈칫한 뒤 북대표가 말하며 커피를 던져 준다(사용자 아이디어와 선택, 2026-12-30. B.n<0이 멈칫하는 동안) */const X=clamp(p.x+9-56,a+6,b-118);B.x+=clamp(X-B.x,-5,5);B.y+=((stage===1?2.1:1.2)*T-B.y)*.12;if(B.n>66-fast*4){B.st='slam';B.n=0;B.vy=0}}
  else if(B.st==='slam'){if(B.n>14){B.vy+=1;B.y+=min(B.vy,14)}if(B.y+B.h>=G){B.y=G-B.h;B.sl++;B.st=B.sl<S.slams?'aim':'stun';B.n=0;shake=16;sfx.slam();puff(B.x+56,G,22,'#fff6dc',6,6);
-   const Q=piles.filter(q=>q.st===1&&abs(q.x-B.x-56)<70);if(Q.length){for(const q of Q){scatter(q.x,G-40);piles.splice(piles.indexOf(q),1)}B.n=-80;pop(B.x+56,B.y-14,'북부장님이 서류에 파묻혔다!')} // 서류탑으로 유인하면 메일이 안 나오고 더 오래 어지러워한다
+   const Q=piles.filter(q=>q.st===1&&abs(q.x-B.x-56)<70);if(Q.length){for(const q of Q){scatter(q.x,G-40);piles.splice(piles.indexOf(q),1)}B.n=-80;B.pb=t+1;pop(B.x+56,B.y-14,'북부장님이 서류에 파묻혔다!')} // 서류탑으로 유인하면 메일이 안 나오고 더 오래 어지러워한다
    /* 북본부장은 없앤 자리 위로 내려찍어도 빠지지 않는다(의자가 떠 있다). 유인해서 빠뜨리던 것도 뺌(사용자 결정, 2026-12-30) */
     else if(S.rain){for(const s of[-1,1])for(let i=0;i<7;i++){const x=B.x+56+s*(104+i*88);if(x>a+12&&x<b-12)bolt(x,G,48+i*8)}} // 북대표는 메일 대신 도장이 양쪽으로 퍼져 나간다
    else waves.push({x:B.x,y:G,v:-S.wave},{x:B.x+B.w,y:G,v:S.wave})}}
@@ -930,6 +931,9 @@ function pileStep(){ // 서류탑: st 0 예고하고 솟는 중, 1 서 있음(�
   if(k>.25&&hit(p,{x:q.d>0?q.x+10:q.x-10-len,y:G-max(22,PH*cos(k*1.57)*.8),w:len,h:30}))hurt();
   if(k>=1){piles.splice(i,1);shake=max(shake,8);sfx.slam();for(let j=0;j<3;j++)scatter(q.x+q.d*(20+j*28),G-12)}}
 }
+const HEAP=[[0,7],[13,6],[25,4],[36,2]].flatMap(([y,n],j)=>Array.from({length:n*2-1},(_,i)=>[(i-n+1)*9+(hash(i*7+j*31)-.5)*6,y+hash(i*13+j*5)*5,floor(hash(i*3+j*17)*3),i*5%4===1])).concat([[-13,69,1,0],[7,72,1,1]]); // 북부장을 덮은 서류 더미: 가운데에서 가로, 바닥에서 높이, 모양, 빨간 글. 마지막 둘은 머리 위
+function heapDraw(B){const u=t-B.pb+1;HEAP.forEach(([x,y,k,r],i)=>{const f=max(0,1-(u-i*.35)/12);if(f>=1&&u<14)return;dots(SHEET[k],ev(B.x+56+x*(1+f*.3))-8,ev(11*T-y-10-f*f*110),r?SHR:SHC)})} // 탑이 무너져 위에서 쏟아져 덮는다(깔아뭉갠 것처럼 보인다는 사용자 의견, 2026-12-31)
+function heapEnd(B){if(!B?.pb||B.st==='stun')return;B.pb=0;HEAP.forEach(([x,y,k,r],i)=>{if(i%2===0)parts.push({sh:i,n:0,x:B.x+56+x,y:11*T-y-6,vx:x*.05+(random()-.5)*2,vy:-2-random()*3,a:1+random()*.6,col:r?1:0})})}
 function pileDraw(q){const G=11*T;
  if(q.st===0&&q.n<60){const w=sin(q.n*1.6)*2;c.globalAlpha=.35+.25*sin(q.n*.4);rr(q.x-PW2,G-5,PW2*2,6,0,'#fb2043');c.globalAlpha=1;rr(q.x-18+w,G-6-q.n*.12,30,6,0,'#2b1b33');rr(q.x-16+w,G-5-q.n*.12,26,4,0,'#fff6dc');return}
  c.save();c.beginPath();c.rect(q.x-160,-200,320,G+200);c.clip();
@@ -1444,7 +1448,7 @@ function scene(){
   else{const u=b.t-b.warn,y=b.y-(u>14?(u-14)*16:0);if(st0){el(b.x,b.y,30,5,'#fff6dc');stp(u<8&&one('stamp1')||st0,y);continue}rr(b.x-7,camY,14,y-camY-30,0,'#6b3328');rr(b.x-4,camY,4,y-camY-30,0,'#a8643a');rr(b.x-14,y-46,28,18,5,'#a8643a');rr(b.x-22,y-30,44,30,3,'#8f1f30');rr(b.x-20,y-28,40,22,2,'#e8483f');{const g=L.tag||bs()?.tag||'반려';label(g,b.x,y-11,g.length>2?13:15,'#fff','center')}el(b.x,b.y,30,5,'#fff6dc')}}
  for(const q of shots){c.save();c.translate(q.x,q.y);if(q.box){rr(-11,-11,22,22,1,'#1d1233');rr(-9,-9,18,18,0,'#d9a869');rr(-2,-9,4,18,0,'#fff0c8');rr(3,2,4,4,0,'#e8483f');c.restore();continue}c.rotate(q.n*.12);rr(-8,-10,17,21,0,'#e8483f');rr(-7,-9,15,19,0,'#fff');for(let i=0;i<3;i++)rr(-5,-6+i*4,10,1.8,0,'#8a93a8');c.restore()}
  if(!one('urgent'))for(const w of waves){po('#ffc928',w.x-12,w.y,w.x-6,w.y-14,w.x,w.y-7,w.x+3,w.y-22,w.x+12,w.y);po('#fff6dc',w.x-5,w.y,w.x+2,w.y-12,w.x+6,w.y)} // 긴급 업무 그림이 없을 때만 옛 충격파
- if(boss){if(boss.st==='aim'||boss.st==='slam'){c.globalAlpha=.35;el(boss.x+56,11*T,50,7,'#150b28');c.globalAlpha=1}king(boss.x+56,boss.y+76,boss,t)}
+ if(boss){if(boss.st==='aim'||boss.st==='slam'){c.globalAlpha=.35;el(boss.x+56,11*T,50,7,'#150b28');c.globalAlpha=1}king(boss.x+56,boss.y+76,boss,t);if(boss.pb)heapDraw(boss)}
  for(const q of orgs)orgDraw(q);for(const q of piles)pileDraw(q);for(const q of tasks)taskDraw(q);if(boss){bossTalk(boss);bossEdge(boss)}
  if(p.pow>0&&!(p.pow<60&&p.pow%8<4)){ // 무적: 캐릭터 뒤로 일렁이는 불꽃
   const fx=p.x+9,fy=p.y+p.h+2,fire=(x,h,w,col)=>po(col,x-w,fy,x-w*.7,fy-h*.45,x,fy-h,x+w*.7,fy-h*.45,x+w,fy);
