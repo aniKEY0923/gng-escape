@@ -150,7 +150,7 @@ body.menu #pad{display:none} /* 메뉴가 떠 있는 동안(첫 화면, 죽은 �
 @media (hover:hover) and (pointer:fine){#card .kb{display:flex}} /* 키 안내는 키보드 쓰는 PC에서만 */
 #panel.pz #acts button{flex:1 1 40%;border-radius:6px;border:3px solid #8f7ad0;background:#3a2566;font-size:16px;white-space:nowrap}
 #panel.pz #acts .go{flex-basis:100%;background:var(--sun);border-color:#fff0b0;font-size:22px;animation:breathe 1.6s .4s ease-in-out infinite}
-#panel.over #acts>button,#panel.end #acts>button,#panel.card #acts>button{border-radius:6px;border:3px solid #8f7ad0;background:#3a2566}#panel.over #acts>.go,#panel.end #acts>.go,#panel.card #acts>.go{background:var(--sun);border-color:#fff0b0} /* 죽은 화면과 성적표 버튼도 휴식 카드와 같은 모양 */
+#panel.over #acts>button,#panel.end #acts>button,#panel.card #acts>button{border-radius:6px;border:3px solid #8f7ad0;background:#3a2566}/* 엔딩 버튼은 안쪽 .gob만 칠한다: 여기에 넣으면 뒤에 안 움직이는 상자가 하나 더 보인다(사용자 제보, 2026-12-30) */#panel.over #acts>.go,#panel.card #acts>.go{background:var(--sun);border-color:#fff0b0} /* 죽은 화면과 성적표 버튼도 휴식 카드와 같은 모양 */
 #panel.pz #acts .ts{min-height:40px;padding:4px;font-size:13px;border-style:dashed;background:none;color:#cfc6e0;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px){#panel.pz #acts{gap:7px}#panel.pz #card{padding:0 0 7px;gap:5px;margin:0}#card .ti{padding:3px 0;font-size:18px}#card .me .fc{width:36px;height:30px}#card .fc.rd{top:2px}#card .me .fc.rd{width:34px;height:32px}#card .top .fc.rd{width:28px;height:26px}#card .me .cf{width:24px;height:24px}#card .fn{font-size:16px}}
 @media (orientation:landscape) and (max-height:560px){
@@ -296,7 +296,7 @@ if(save.pv.v!==2){for(const k in save.pv.best)if(save.pv.best[k])delete save.pv.
  if(!save.pv.sw){for(const o of[save.pv.best,save.pv.suns])if(o)[o[6],o[15]]=[o[15],o[6]];save.pv.sw=1;store()} // 6층과 15층을 맞바꿀 때(2026-12-23) 최고 기록과 열쇠도 한 번 따라 옮긴다
  if(save.pv.best?.[12]&&save.pv.open===12&&save.run?.n!==12)save.pv.open=13; // 12층이 마지막이던 때 엔딩을 본 기록은 13층부터 잇는다
  if(save.pv.best?.[16]&&save.pv.open===16&&save.run?.n!==16)save.pv.open=17; // 16층이 마지막이던 때도 같다
-let fl=0,pickF=0,newSel=0,gate0=save.mute?0:1;const sv=()=>save.pv,ix=(i=fl)=>FL[i].n,reach=()=>max(sv().top||1,sv().open),bi=()=>BOSS[FL[fl].b]; // 지금 층(FL 번호), 층 고르기 화면, 저장 칸, 가 본 가장 높은 층, 이 층의 보스
+let fl=0,pickF=0,newSel=0,gate0=1;const sv=()=>save.pv,ix=(i=fl)=>FL[i].n,reach=()=>max(sv().top||1,sv().open),bi=()=>BOSS[FL[fl].b]; // 지금 층(FL 번호), 층 고르기 화면, 저장 칸, 가 본 가장 높은 층, 이 층의 보스
 const fname=i=>FL[i].n+'층 '+(FL[i].nm||tx('s'+FL[i].th));
 const WHO={key:'키인턴',bok:'복실이'},PS=['idle','run1','run2','jump','glide','hurt'],RS=['caged','free'];
 const who=()=>save.who==='bok'?'bok':'key',mate=()=>who()==='key'?'bok':'key';
@@ -766,7 +766,7 @@ function step(){
  if(mode!=='play')return;
  for(const q of L.cp)if(!q.on&&abs(p.x-q.x)<22&&abs(p.y+28-q.y)<90){q.on=true;cpI=L.cp.indexOf(q);cpF=frames;sfx.cp();puff(q.x,q.y-60,12,'#ffc928');pop(q.x,q.y-70,'여기부터 다시!')}
  /* 사탕 */
- for(let i=items.length;i--;){const q=items[i];if(q.l&&!--q.l){puff(q.x+10,q.y+10,8,'#5fe0d4');items.splice(i,1);continue}q.vy=min(q.vy+.35,6);if(q.top!=null&&q.y>q.top)q.vx*=.88;const z=move(q);if(z.down){q.vy=0;if(q.top!=null&&q.y>q.top)q.vx=0}if(hit(p,q)){if(q.k==='drink'){items.splice(i,1);drink(q.x+10,q.y,q.pw);continue}
+ for(let i=items.length;i--;){const q=items[i];if(q.l&&!--q.l){puff(q.x+10,q.y+10,8,'#5fe0d4');items.splice(i,1);continue}q.vy=min(q.vy+.35,6);if(q.top!=null&&q.y>q.top)q.vx*=.88;const z=move(q);if(z.down){q.vy=0;if(q.pw||q.top!=null&&q.y>q.top)q.vx=0/* 북대표 드링크(pw)는 떨어진 자리에 남아 있다가 원하는 때에 먹는다(사용자 의견, 2026-12-30) */}if(hit(p,q)){if(q.k==='drink'){items.splice(i,1);drink(q.x+10,q.y,q.pw);continue}
    if(hearts>=3){if(!q.told){q.told=1;pop(q.x+10,q.y,'체력이 가득해요')}} // 가득 차면 먹지 않고 남겨 둔다
    else{items.splice(i,1);sfx.candy();if(q.k==='ramen'){hearts=3;pop(q.x+10,q.y,'야근엔 역시 컵라면!')}else{hearts++;pop(q.x+10,q.y,'체력 +1')}}}else if(q.y>600)items.splice(i,1)}
  /* 몬스터: j 젤리, f 개구리, b 번개구름, u 밤송이(밟기 불가) */
@@ -828,10 +828,10 @@ function follow(){
 /* 보스: 직급 순서. FL의 b가 이 번호를 가리킨다. 북대표(k2)는 그림과 이름만 있고, 층을 늘릴 때 여기에 더한다.
  k 그림 번호, nm 이름 문구(TX), ai 행동, ttl 발표 제목. 뒤로 갈수록 체력, 도장 수, 속도가 오른다 */
 const BOSS=[{k:3,nm:'boss3',ai:'senior',ttl:'업무 인수인계',win:['북대리님이 떠넘긴 일을','전부 돌려줬다!'],hp:3,gap:100,n:2,stun:215},
- {k:0,nm:'boss0',ai:'stamp',ttl:'야근 계획 발표',win:['북팀장님의 야근 계획을','정중하게 반려했다!'],hp:3,gap:106,n:2,stun:205,wave:2.3,slams:1,thr:0,amp:150,warn:66},
- {k:1,nm:'boss1',ai:'stamp',ttl:'분기 실적 보고',win:['북부장님의 질문 공세에','완벽하게 대답했다!'],hp:4,gap:98,n:2,stun:185,wave:2.5,slams:1,thr:0,pile:2,plf:220,amp:170,warn:66},
- {k:4,nm:'boss4',ai:'stamp',ttl:'조직 개편 발표',win:['북본부장님의 부서 이동을','없던 일로 만들었다!'],hp:5,gap:100,n:2,stun:185,wave:2.6,slams:1,thr:0,org:1,tag:'발령',amp:170,warn:66},
- {k:2,nm:'boss',ai:'stamp',ttl:'전 직원 야근 선포',win:['북대표님의 야근 선포를','끝까지 막아냈다!'],hp:6,gap:140,n:1,stun:180,wave:2.6,slams:1,thr:0,amp:175,warn:64,rain:1,dk:[5,3],tag:'야근',ph:[{say:'오늘은 전 직원 야근이다!'},{n:2,say:'퇴근? 그게 뭔가?'},{alt:1,gap:210,say:'자리를 옮겨도 야근이야!'},{zig:3,gap:350,say:'왔다 갔다, 전원 야근!'},{mid:1,n:2,say:'양쪽 문 다 잠갔네!'},{mid:1,alt:2,n:1,gap:248,say:'야근은 끝나지 않아!!'}]}]; // 북대표: "전 직원 야근"(rain) 하나만 맞을수록 커진다(ph): 한 방향 → 안전한 자리가 바뀜(alt) → 양쪽에서 동시에(mid). 옛 보스 공격을 차례로 다시 쓰던 "라떼 시절"은 답습 느낌이라 뺐다(사용자 승인, 2026-12-25). 대사는 Claude가 쓴 임시 문구
+ {k:0,nm:'boss0',ai:'stamp',ttl:'야근 계획 발표',hi:'...',win:['북팀장님의 야근 계획을','정중하게 반려했다!'],hp:3,gap:106,n:2,stun:205,wave:2.3,slams:1,thr:0,amp:150,warn:66},
+ {k:1,nm:'boss1',ai:'stamp',ttl:'분기 실적 보고',hi:'이번 분기 실적이 왜 이래?',win:['북부장님의 질문 공세를','완벽한 대답으로 넘겼다!'],hp:4,gap:98,n:2,stun:185,wave:2.5,slams:1,thr:0,pile:2,plf:220,amp:170,warn:66},
+ {k:4,nm:'boss4',ai:'stamp',ttl:'조직 개편 발표',hi:'오늘부로 조직을 개편합니다!',win:['북본부장님의 부서 이동을','없던 일로 만들었다!'],hp:5,gap:100,n:2,stun:185,wave:2.6,slams:1,thr:0,org:1,tag:'발령',amp:170,warn:66},
+ {k:2,nm:'boss',ai:'stamp',ttl:'전 직원 야근 선포',win:['북대표님의 야근 선포를','끝까지 막아냈다!'],hp:6,gap:140,n:1,stun:180,wave:2.6,slams:1,thr:0,amp:175,warn:64,rain:1,dk:[5,3],tag:'야근',ph:[{say:'오늘은 전 직원 야근이다!'},{n:2,say:'퇴근? 그게 뭔가?'},{alt:1,gap:210,say:'자리를 옮겨도 야근이야!'},{zig:3,gap:350,say:'퇴근했다고? 바로 다시 출근해!'},{mid:1,n:2,say:'양쪽 문 다 잠갔네!'},{mid:1,alt:2,n:1,gap:248,say:'야근은 끝나지 않아!!'}]}]; // 북대표: "전 직원 야근"(rain) 하나만 맞을수록 커진다(ph): 한 방향 → 안전한 자리가 바뀜(alt) → 양쪽에서 동시에(mid). 옛 보스 공격을 차례로 다시 쓰던 "라떼 시절"은 답습 느낌이라 뺐다(사용자 승인, 2026-12-25). 대사는 Claude가 쓴 임시 문구
 const bs=()=>{const S=bi(),q=S?.ph?.[S.hp-(boss?.hp??S.hp)]||(boss?.hp<=2?S?.late:0),B=q?{...S,...q}:S;return B}; // 지금 쓰는 공격까지 합친 보스 수치
 const CUPS='다 피했어? 커피 마시고 야근해!',CUPD='이것도 피했어? 마시고 철야해!',cupD=B=>B.hp===3,bsay=(B,s,n=80)=>{B.say=s;B.sn=n}; // 보스 말풍선
 function bossStep(){
@@ -850,7 +850,7 @@ if(B.fl>0)B.fl--;if(B.sn>0)B.sn--;
  if(!hit(p,{x:B.x+10,y:B.y+10,w:B.w-20,h:B.h-10}))return;
  const top=p.vy>0&&p.y+p.h-B.y<34;
  if(B.st==='stun'){if(top){B.hp--;B.fl=30;p.vy=-11;p.gl=GL();B.n=0;sfx.stomp();shake=10;puff(B.x+56,B.y,18,'#ffc928',6,6);
-   if(B.hp<=0){if(princess)rec();B.st='die';B.sn=0;bolts=[];waves=[];shots=[];tasks=[];piles=[];for(const q of orgs)orgSet(q,'#');orgs=[];L.en=[];p.inv=999}else{B.st='hit';if(S.ph)tasks=[];if(S.hp>4&&B.hp===(S.ph?3:4)&&(!S.ph||hearts<2))items.push({k:'coffee',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(B.hp===2&&!S.ph)items.push({k:'ramen',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(S.org&&B.hp===1)L.en.push({k:'j',x:b-70,y:G-60,w:24,h:24,vx:-1,vy:0,s:0,dead:0})}}}
+   if(B.hp<=0){if(princess)rec();B.st='die';B.sn=0;bolts=[];waves=[];shots=[];tasks=[];piles=[];for(const q of orgs)orgSet(q,'#');orgs=[];L.en=[];p.inv=999}else{B.st='hit';if(S.ph)tasks=[];if(S.hp>4&&B.hp===4&&!S.ph)items.push({k:'coffee',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(B.hp===2&&!S.ph)items.push({k:'ramen',x:(a+b)/2,y:3*T,w:20,h:20,vx:0,vy:0});if(S.org&&B.hp===1)L.en.push({k:'j',x:b-70,y:G-60,w:24,h:24,vx:-1,vy:0,s:0,dead:0})}}}
  else if(top&&(sr||B.st!=='slam'))p.vy=-8;else if(B.st!=='hit')hurt();
 }
 /* 결재하는 상사(북팀장, 북부장): 반려 도장을 떨어뜨리고, 내려찍으며 긴급 업무 메일을 보낸다. 내려찍은 뒤 잠깐 어지러워한다.
@@ -858,7 +858,7 @@ if(B.fl>0)B.fl--;if(B.sn>0)B.sn--;
 const ZS=8,ZD=96; // 왕복 야근(zig, 북대표 4단계): 도장이 한쪽 끝에서 쓸고 지나가면 옆 칸으로, 반대쪽에서 되돌아오면 다시 옆 칸으로. ZS 도장 간격, ZD 왕복 간격(프레임). 타이밍만 맞으면 피할 수 있게 해 달라는 사용자 아이디어(2026-12-29)
 function stampAI(B,S,a,b,G,fast){
  const fly=2.3*T;
- if(B.st==='in'){B.y+=(fly-B.y)*.05;if(B.n>90){B.st='fly';B.n=0}}
+ if(B.st==='in'){if(S.hi&&B.n===45)bsay(B,S.hi,130);B.y+=(fly-B.y)*.05;if(B.n>90){B.st='fly';B.n=0}}
  else if(B.st==='fly'){
   const X=(a+b)/2-56+sin(t*.02*(1+fast*.12))*S.amp;B.x+=clamp(X-B.x,-4,4);B.y+=(fly+sin(t*.07)*8-B.y)*.08;
   const gap=S.gap-fast*6;
@@ -870,12 +870,12 @@ function stampAI(B,S,a,b,G,fast){
   if(S.org&&B.n%gap===(gap>>1)&&B.c<(fast>1?2:1)){let i=ORG.findIndex(q=>p.x+9<a+(q[1]+1)*T);if(i<0)i=4;if(orgs.some(q=>abs(q.i-i)<2))i=(i+2)%5;if(!orgs.some(q=>abs(q.i-i)<2))orgs.push({i,x0:floor(a/T)+ORG[i][0],x1:floor(a/T)+ORG[i][1],n:0,st:0,life:fast>1&&!B.c?150:300})}
   if(S.thr&&B.n%gap===(gap>>1)&&B.c<S.n&&(S.thr>1?B.c<S.thr:B.c%2)){const dx=p.x+9-B.x-56,dy=p.y+10-B.y-50,d=Math.hypot(dx,dy)||1;shots.push({x:B.x+56,y:B.y+50,vx:dx/d*S.v,vy:dy/d*S.v,n:0});sfx.open()}
   if(B.c>=S.n&&B.n>gap*S.n+(S.rain?0:60)){B.st='aim';B.n=0;B.c=0;B.sl=0}
- }else if(B.st==='aim'){if(B.dr&&!bolts.length){B.dr=0;B.gd=B.hp;B.n=-150;pops.push({x:clamp(p.x+9,cam+60,cam+vw-60),y:p.y-16,s:'전부 피했다!',a:44});sfx.sun()}if(B.n<0){if(B.n===-105){B.cx=0;bsay(B,cupD(B)?CUPD:CUPS,165)}if(B.n===-70){const x=B.x+46,y=B.y+50;items.push({...(cupD(B)?{k:'drink',pw:150,l:260}:{k:'coffee'}),x,y,w:20,h:20,vx:(p.x+9<B.x+56?-1:1)*1.5,vy:-6});sfx.open();puff(x+10,y+10,14,'#ffe28a',4,4)}return} /* 안 맞고 피한 보상: 미리 알리지 않고, 해내면 잠깐 멈칫한 뒤 북대표가 말하며 커피를 던져 준다(사용자 아이디어와 선택, 2026-12-30. B.n<0이 멈칫하는 동안) */const X=clamp(p.x+9-56,a+6,b-118);B.x+=clamp(X-B.x,-5,5);B.y+=((stage===1?2.1:1.2)*T-B.y)*.12;if(B.n>66-fast*4){B.st='slam';B.n=0;B.vy=0}}
+ }else if(B.st==='aim'){if(B.dr&&!bolts.length){B.dr=0;B.gd=B.hp;B.n=-150;pops.push({x:clamp(p.x+9,cam+60,cam+vw-60),y:p.y-16,s:'전부 피했다!',a:44});sfx.sun()}if(B.n<0){if(B.n===-105){B.cx=0;bsay(B,cupD(B)?CUPD:CUPS,165)}if(B.n===-70){const x=B.x+46,y=B.y+50;items.push({...(cupD(B)?{k:'drink',pw:150}:{k:'coffee'}),x,y,w:20,h:20,vx:(p.x+9<B.x+56?-1:1)*1.5,vy:-6});sfx.open();puff(x+10,y+10,14,'#ffe28a',4,4)}return} /* 안 맞고 피한 보상: 미리 알리지 않고, 해내면 잠깐 멈칫한 뒤 북대표가 말하며 커피를 던져 준다(사용자 아이디어와 선택, 2026-12-30. B.n<0이 멈칫하는 동안) */const X=clamp(p.x+9-56,a+6,b-118);B.x+=clamp(X-B.x,-5,5);B.y+=((stage===1?2.1:1.2)*T-B.y)*.12;if(B.n>66-fast*4){B.st='slam';B.n=0;B.vy=0}}
  else if(B.st==='slam'){if(B.n>14){B.vy+=1;B.y+=min(B.vy,14)}if(B.y+B.h>=G){B.y=G-B.h;B.sl++;B.st=B.sl<S.slams?'aim':'stun';B.n=0;shake=16;sfx.slam();puff(B.x+56,G,22,'#fff6dc',6,6);
-   const Q=piles.filter(q=>q.st===1&&abs(q.x-B.x-56)<70);if(Q.length){for(const q of Q){scatter(q.x,G-40);piles.splice(piles.indexOf(q),1)}B.n=-80;pop(B.x+56,B.y-14,'서류에 파묻혔어요!')} // 서류탑으로 유인하면 메일이 안 나오고 더 오래 어지러워한다
-   else{const O=orgs.find(q=>q.st===1&&B.x+56>q.x0*T-10&&B.x+56<(q.x1+1)*T+10);if(O){B.y=G-B.h+32;B.n=-80;pop(B.x+56,B.y-14,'본인 자리까지 없앴네요!')} // 없앤 자리로 유인했을 때만 빠진다. 2026-12-25에 늘 스스로 빠지게 바꿨다가 앞 층보다 쉽다는 사용자 의견으로 되돌림(2026-12-26)
+   const Q=piles.filter(q=>q.st===1&&abs(q.x-B.x-56)<70);if(Q.length){for(const q of Q){scatter(q.x,G-40);piles.splice(piles.indexOf(q),1)}B.n=-80;pop(B.x+56,B.y-14,'북부장님이 서류에 파묻혔다!')} // 서류탑으로 유인하면 메일이 안 나오고 더 오래 어지러워한다
+   /* 북본부장은 없앤 자리 위로 내려찍어도 빠지지 않는다(의자가 떠 있다). 유인해서 빠뜨리던 것도 뺌(사용자 결정, 2026-12-30) */
     else if(S.rain){for(const s of[-1,1])for(let i=0;i<7;i++){const x=B.x+56+s*(104+i*88);if(x>a+12&&x<b-12)bolt(x,G,48+i*8)}} // 북대표는 메일 대신 도장이 양쪽으로 퍼져 나간다
-   else waves.push({x:B.x,y:G,v:-S.wave},{x:B.x+B.w,y:G,v:S.wave})}}}
+   else waves.push({x:B.x,y:G,v:-S.wave},{x:B.x+B.w,y:G,v:S.wave})}}
  else if(B.st==='stun'){if(B.y<G-B.h)B.y=min(G-B.h,B.y+10);if(B.n>S.stun-fast*8){B.st='fly';B.n=0}}
  else if(B.st==='hit'){B.y+=(fly-B.y)*.06;if(B.n>70){B.st='fly';B.n=0}}
 }
@@ -1527,7 +1527,7 @@ function slides(){const[a,b]=L.arena,m=(a+b)/2,B=boss,st=B?.st,w=st==='die'||!B&
  if(x>cam+vw||x+w<cam)return;c.globalAlpha=.1;po('#ffffff',m-5,20,m+5,20,x+w,y,x,y);c.globalAlpha=1;rr(m-16,8,32,14,3,'#3a3548');ci(m,22,4,'#e6fbff');
  rr(x-10,y-12,w+20,12,3,'#3a3548');rr(x-5,y-2,w+10,h+7,0,'#1d1a28');const bg=al?(t%16<8?'#e8303f':'#c01f30'):st==='stun'?'#2f9d8a':st==='hit'?'#3a3f5c':'#f4f1e6';rr(x,y,w,h,0,bg);ln('#3a3548',2,m,y+h+5,m,y+h+16);ci(m,y+h+18,3,'#c9933f');
  if(al&&S.ph&&B.n<0){rr(x,y,w,h,0,'#2f9d8a');lt(cupD(B)?'카페인 타임':'커피 타임',m,y+73,44,'#fff6dc')/* 아래쪽은 북대표 말풍선 자리 */}else // 안 맞고 피해서 커피를 받는 동안
- if(al){lt(sr?'지나갈게~':S.rain?'전원 야근!':'긴급 업무!',m,y+84,44,'#fff6dc');lt(sr?'뛰어넘으세요':S.pile&&piles.some(q=>q.st===1)?'서류탑으로 유인해요!':S.org&&orgs.some(q=>q.st===1)?'없앤 자리로 유인!':'피하세요',m,y+118,22,'#ffd0c8')}
+ if(al){lt(sr?'지나갈게~':S.rain?'전원 야근!':'긴급 업무!',m,y+84,44,'#fff6dc');lt(sr?'뛰어넘으세요':S.pile&&piles.some(q=>q.st===1)?'서류탑으로 유인해요!':'피하세요',m,y+118,22,'#ffd0c8')}
  else if(st==='stun'){lt(sr?'휴식 시간':'질문 시간',m,y+62,44,'#fff6dc');lt('지금 머리를 밟아요!',m,y+94,22,'#d8fff4');const q=sin(t*.2)*3;po('#ffe14a',m-14,y+108+q,m+14,y+108+q,m,y+128+q)}
  else if(st==='die'||!B&&beat){const r=FL.length-1-fl;S.win.forEach((q,i)=>lt(q,m,y+44+i*30,22,i?'#1f8274':'#3b1d3a'));rr(x+24,y+90,w-48,2,0,'#c9b98f');for(const q of[-1,1])lt(r?`퇴근까지 ${r}층`:'이제 퇴근하자!',m+q,y+127,33,'#2f9d8a')} // 보스마다 다른 승리 문구(사용자 아이디어, 2026-12-28)
   else if(st==='hit'){lt('실적 하락!',m,y+40,33,'#ff9aa5');ln('#ff5a6f',6,x+36,y+60,x+96,y+74,x+130,y+68,x+190,y+116,x+240,y+128);po('#ff5a6f',x+230,y+134,x+252,y+132,x+244,y+114)}
@@ -1535,6 +1535,7 @@ function slides(){const[a,b]=L.arena,m=(a+b)/2,B=boss,st=B?.st,w=st==='die'||!B&
   if(!B){lt(tx(S.nm),m,y+93,33,'#3b1d3a');lt(sr?'담당 사수':'발표자',m,y+56,22,'#8f8aa8');lt(sr?'부탁은 밟아서 반송!':'잘 듣고 피하세요',m,y+126,22,'#8f8aa8')}
   else if(sr){if(tasks.some(q=>q.st===1)&&t%90<60){lt('부탁을 밟아서',m,y+74,33,'#3b1d3a');lt('돌려주세요!',m,y+114,33,'#e8303f')}
    else{const k=[.7,.85,.97][N-hp]??.97,X=x+62,Y=y+86;ci(X,Y,46,'#5fb0c9');c.fillStyle='#ffc928';c.beginPath();c.moveTo(X,Y);c.arc(X,Y,46,-1.57,-1.57+TAU*k);c.closePath();c.fill();rr(x+122,y+52,16,16,0,'#ffc928');lt('네 일 '+Math.round(k*100)+'%',x+145,y+68,22,'#3b1d3a','left');rr(x+122,y+88,16,16,0,'#5fb0c9');lt('내 일 '+Math.round(100-k*100)+'%',x+145,y+104,22,'#3b1d3a','left')}}
+  else if(B.say==='...'&&B.sn>0){lt('북팀장님의 심기가',m,y+80,22,'#3b1d3a');lt('불편해 보인다…',m,y+114,22,'#e8303f')} // 북팀장은 말없이 '...'만(사용자 아이디어, 2026-12-30)
   else if(S.ph){const n=ceil(40*(N-hp+1)/N);lt('야근 인원',x+14,y+55,22,'#3b1d3a','left');lt(n+'/40명',x+w-14,y+55,22,'#c8303c','right');rr(x+12,y+60,w-24,80,2,'#2a2050');for(let i=0;i<40;i++){const j=(i*17)%40;rr(x+19+i%10*24.6,y+65+floor(i/10)*18.5,18,13,0,j<n?(j===n-1&&t%30<12?'#fff6dc':'#ffc928'):'#4a4080')}} // 북대표: 맞을수록 회사 창문에 불이 더 켜진다
   else if(S.org){rr(m-39,y+32,78,29,2,'#2c4a94');lt('본부장',m,y+58,22,'#ffffff');ln('#8fa0c4',2,m,y+60,m,y+74);ln('#8fa0c4',2,x+34,y+74,x+w-34,y+74);for(let i=0;i<5;i++){const X=x+34+i*(w-68)/4,o=orgs.find(q=>q.i===i);ln('#8fa0c4',2,X,y+74,X,y+84);const f=o?(o.st||o.n%12<7?'#e8303f':'#f4f1e6'):'#5fb0c9';rr(X-21,y+84,42,30,2,f);if(o){ln('#ffffff',3,X-9,y+91,X+9,y+107);ln('#ffffff',3,X+9,y+91,X-9,y+107)}else{ci(X,y+94,5,'#ffffff');rr(X-9,y+101,18,9,4,'#ffffff')}}lt(orgs.length?'이 부서는 없어집니다':'새 조직도를 봐 주세요',m,y+137,22,'#3b1d3a')}
   else{ln('#b7b2a4',2,x+30,y+42,x+30,y+130,x+w-24,y+130);const bw=(w-70)/N;for(let i=0;i<N;i++){const k=40+i*(44/N)+sin(t*.05+i)*3;rr(x+42+i*bw,y+130-k,bw-14,k,0,i<hp?['#5fb0c9','#f0b63c','#e8483f','#3f9c96','#7d5fb5'][i]:'#dcd7c8')}
@@ -1725,8 +1726,7 @@ function show(){
 }
 /* "눌러서 출근하기": 브라우저가 첫 터치 전에는 소리를 막아서, 페이지를 열 때 한 번만 나오는 시작 화면(사용자 승인, 2026-12-26). 누르면 음악과 메뉴가 함께 나온다.
  메뉴는 자리를 그대로 두고 안 보이게만 한다(바닥 높이가 메뉴 높이를 따라가서). 무음이거나 브라우저가 소리를 바로 허락하면 건너뛴다 */
-function gateOn(){$('panel').classList.add('gt');if($('gt'))return;const b=document.createElement('button');b.id='gt';b.innerHTML=`<span>${matchMedia('(hover:hover) and (pointer:fine)').matches?'아무 키나 눌러서 출근하기':'눌러서 출근하기'}</span>`;b.onclick=gateOff;$('panel').after(b);addEventListener('keydown',gateKey,true);
- let hit0=0;b.addEventListener('pointerdown',()=>{hit0=1});setTimeout(()=>{if(gate0&&!hit0&&ac?.state==='running')gateOff()},500)}
+function gateOn(){$('panel').classList.add('gt');if($('gt'))return;const b=document.createElement('button');b.id='gt';b.innerHTML=`<span>${matchMedia('(hover:hover) and (pointer:fine)').matches?'아무 키나 눌러서 출근하기':'눌러서 출근하기'}</span>`;b.onclick=gateOff;$('panel').after(b);addEventListener('keydown',gateKey,true)} /* 소리가 이미 허용됐거나 음소거여도 저절로 넘어가지 않는다: 안 눌렀는데 넘어가 보인다는 사용자 의견(2026-12-30) */
 function gateKey(e){if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||/^(Tab|Escape|Shift|Control|Alt|Meta|CapsLock|F\d+)$/.test(e.key)||e.target.id==='snd')return;e.preventDefault();e.stopImmediatePropagation();gateOff()}
 function gateOff(){if(!gate0)return;gate0=0;audio();$('gt')?.remove();removeEventListener('keydown',gateKey,true);show();$('panel').classList.add('gi');showOff()}
 const CLK=['..####..','.#....#.','#..#...#','#..#...#','#..###.#','#......#','.#....#.','..####..']; // 시계 아이콘(8×8 도트)
