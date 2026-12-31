@@ -92,6 +92,7 @@ canvas{display:block;width:100%;height:100%}
 #acts .st{flex:1 1 0;padding:8px 2px;font-size:13px;word-break:keep-all;line-height:1.3}
 #acts .st:disabled{opacity:.5;cursor:default}
 #acts small{display:block;font-size:13px;color:#ffe28a}
+/* PC에서만 노란 버튼에 Enter 표시(사용자 의견, 2026-12-31). 이름 칸이 있으면 Enter가 이름을 남기므로 숨긴다 */@media (hover:hover) and (pointer:fine){#acts .go{position:relative}#panel.end #acts .gob{position:relative}#panel:not(.end) #acts .go::before,#panel.end #acts .gob::before{content:"Enter";position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:2px 7px;border:2px solid #7a3d05;border-radius:4px;font-size:13px;line-height:1.2;color:#7a3d05;pointer-events:none}#panel:has(#nm) #acts .go::before,#panel:has(#nm) #acts .gob::before{display:none!important}}
 #acts .go small{font-size:15px;color:#7a3d05}
 #who{display:flex;gap:10px;width:100%;max-width:460px;margin-top:auto}
 :is(#who,#acts .wr) button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:6px 10px;border-radius:16px;background:#2c1b4dd8;box-shadow:0 4px 0 #150b28;border:3px solid transparent}
@@ -725,7 +726,7 @@ function step(){
  /* 플레이어 */
  const ax=(key.r?1:0)-(key.l?1:0);
  if(p.on&&p.on.dx!=null){p.x+=p.on.dx;p.y+=p.on.dy}
- const fast=who()==='key',fev=p.fv>0?1.35:1,vm=(fast?4.2:3.7)*fev; // 키인턴은 빠른 발(최고 속도 3.7→4.2)
+ const fast=who()==='key',fev=p.fv>0?1.35:p.pow>0?1.15:1/* 에너지드링크를 마시면 살짝 빨라진다(사용자 아이디어, 2026-12-31) */,vm=(fast?4.2:3.7)*fev; // 키인턴은 빠른 발(최고 속도 3.7→4.2)
  const wet=p.g&&!p.on&&at(floor((p.x+9)/T),floor((p.y+p.h+2)/T))==='w';if(ax){p.vx+=ax*(wet?.16:p.g?.38:.3)*(fast?1.12:1)*fev;if(ax*p.vx<0)p.vx+=ax*(wet?.04:.35);p.f=ax}else p.vx*=wet?.985:p.g?.8:.94;
  p.vx=clamp(p.vx,-vm,vm);if(abs(p.vx)<.08)p.vx=0;
  if(jBuf>0)jBuf--;
@@ -800,7 +801,8 @@ function step(){
    if('jud'.includes(e.k)&&abs(e.vx)<.5&&!(e.q>70))e.vx=(e.vx<0?-1:1)*(e.k==='u'?1.5:.9)*msp(); // 점심시간에 구덩이 끝에 몰려 멈춘 몬스터는 끝나면 다시 걷는다(굳는다는 사용자 제보, 2026-12-29)
    e.vy=min(e.vy+.42,8);
    if(e.g&&e.k!=='f'){const nx=floor((e.vx>0?e.x+e.w+2:e.x-2)/T),ny=floor((e.y+e.h+6)/T),k=at(nx,ny);if(!solid(k)&&k!=='='||at(nx,ny-1)==='^')e.vx*=-1}
-   const v=e.vx,z=move(e);e.g=z.down?1:0;if(z.down)e.vy=0;if(z.side)e.vx=-v;if(e.x>lim){e.x=lim;e.vx=-abs(e.vx)}if(e.y>H*T+40){L.en.splice(i,1);continue}
+   const v=e.vx,y0=e.y,z=move(e);if(e.vy<0&&e.k!=='v')for(let Y=floor(y0/T);Y>=floor(e.y/T);Y--){const u=Y*T+12;if(y0>=u&&e.y<u&&(plat(at(floor(e.x/T),Y),floor(e.x/T))||plat(at(floor((e.x+e.w)/T),Y),floor((e.x+e.w)/T)))){e.y=u;e.vy=0;break}} // 선반 밑면에 머리를 부딪힌다: 뚫고 올라와 위에 선 주인공이 다쳤다(사용자 제보, 2026-12-31). 뚫어뻥은 그대로
+   e.g=z.down?1:0;if(z.down)e.vy=0;if(z.side)e.vx=-v;if(e.x>lim){e.x=lim;e.vx=-abs(e.vx)}if(e.y>H*T+40){L.en.splice(i,1);continue}
   }
   if(hit(p,e)&&!p.deadT){
    if(p.pow>0){e.dead=1;e.vy=-5;sfx.stomp();prize(e,2);puff(e.x+12,e.y+12,9,'#ffd23a');continue} // 무적이면 닿기만 해도 처치
@@ -1827,7 +1829,8 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const KL=['ArrowLeft','KeyA'],KR=['ArrowRight','KeyD'],KJ=['Space','ArrowUp','KeyW','KeyZ'];
 addEventListener('keydown',e=>{if(!$('art').hidden||e.target.matches?.('input,textarea'))return;if(mode==='play'&&[...KL,...KR,...KJ].includes(e.code))e.preventDefault();if(e.repeat)return;if(KL.includes(e.code))key.l=1;if(KR.includes(e.code))key.r=1;if(mode==='play'&&KJ.includes(e.code)){audio();press(1)}if(e.code==='KeyP'||e.code==='Escape')mode==='pause'?play(fl,1):pause();if(e.code==='KeyM')mute();
  if(mode==='title'&&!pickF&&(!$('who').hidden||document.querySelector('.wr'))&&(KL.includes(e.code)||KR.includes(e.code))){audio();pick(KL.includes(e.code)?'key':'bok')}
- if(mode!=='play'&&e.code==='Enter'&&document.activeElement.tagName!=='BUTTON')document.querySelector('#acts .go')?.click()});
+ if(mode!=='play'&&e.code==='Enter'&&document.activeElement.tagName!=='BUTTON'){const g=document.querySelector('#acts .go');if(!g)return;e.preventDefault();g.click()}});
+addEventListener('click',e=>{if(e.detail)e.target.closest?.('#top button')?.blur()}); // 소리 버튼을 마우스로 누른 뒤에도 Enter가 노란 버튼을 누르게
 addEventListener('keyup',e=>{if(KL.includes(e.code))key.l=0;if(KR.includes(e.code))key.r=0;if(KJ.includes(e.code))press(0)});
 addEventListener('blur',()=>{dir(0,0);press(0)});
 
