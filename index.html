@@ -1829,7 +1829,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const KL=['ArrowLeft','KeyA'],KR=['ArrowRight','KeyD'],KJ=['Space','ArrowUp','KeyW','KeyZ'];
 addEventListener('keydown',e=>{if(!$('art').hidden||e.target.matches?.('input,textarea'))return;if(mode==='play'&&[...KL,...KR,...KJ].includes(e.code))e.preventDefault();if(e.repeat)return;if(KL.includes(e.code))key.l=1;if(KR.includes(e.code))key.r=1;if(mode==='play'&&KJ.includes(e.code)){audio();press(1)}if(e.code==='KeyP'||e.code==='Escape')mode==='pause'?play(fl,1):pause();if(e.code==='KeyM')mute();
  if(mode==='title'&&!pickF&&(!$('who').hidden||document.querySelector('.wr'))&&(KL.includes(e.code)||KR.includes(e.code))){audio();pick(KL.includes(e.code)?'key':'bok')}
- if(mode!=='play'&&e.code==='Enter'&&document.activeElement.tagName!=='BUTTON'){const g=document.querySelector('#acts .go');if(!g)return;e.preventDefault();g.click()}});
+ if(mode!=='play'&&e.code==='Enter'&&(document.activeElement.tagName!=='BUTTON'||!e.repeat&&document.activeElement.matches(':is(#who,.wr) [aria-pressed=true]'))){const g=document.querySelector('#acts .go');if(!g)return;e.preventDefault();g.click()}});
 addEventListener('click',e=>{if(e.detail)e.target.closest?.('#top button')?.blur()}); // 소리 버튼을 마우스로 누른 뒤에도 Enter가 노란 버튼을 누르게
 addEventListener('keyup',e=>{if(KL.includes(e.code))key.l=0;if(KR.includes(e.code))key.r=0;if(KJ.includes(e.code))press(0)});
 addEventListener('blur',()=>{dir(0,0);press(0)});
