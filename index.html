@@ -32,10 +32,10 @@ body.edn #pad{visibility:hidden}
 @media (orientation:landscape){#album{--S:min(66vh,44vw);gap:3vh}#album em{margin-top:-2vh}#album.fin .ph{transform:translateX(calc(var(--S)*var(--k))) rotate(var(--r)) scale(.48)}#album.fin .ph.big{transform:translateY(calc(var(--S)*.13)) scale(1.35)}#album .ft{flex-direction:row;gap:20px}#album .ft button{min-height:44px;padding:4px 24px;font-size:18px}}
 @media (prefers-reduced-motion:reduce){#album>i{display:none}}
 /* 결과 화면: "퇴근 성공!"이 맨 위, 칭찬은 그 아래, 도전과제 딱지(사용자 의견, 2026-12-30) */
-#panel.end #msg .tt{margin:0}#panel.end #roll .bdg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;margin:4px 0 10px;flex:0 0 100%}
+#panel.end #msg .tt{margin:0}#panel.end #roll .bdg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;margin:10px 0 2px;flex:0 0 100%}
 #gt~#top{z-index:2}/* 시작 화면에서도 소리 버튼은 따로 눌린다(사용자 제보, 2026-12-30: 투명한 시작 판이 덮어 바로 시작됐다) */#roll .ach{display:flex;align-items:center;gap:10px;white-space:nowrap}@media (max-width:380px){#panel.end #roll .bdg{font-size:14px}#roll .ach{gap:7px}#panel.end #roll .stk{font-size:12px;padding:3px 5px 2px}}#roll .stk{visibility:inherit!important;flex:none;padding:4px 7px 3px;font-size:13px;line-height:15px;color:#3b1d05;background:#ffc928;border:2px solid #fff0b0;border-radius:3px;box-shadow:0 0 0 2px #1d1233,0 4px 0 2px #150b28;text-shadow:none;transform:rotate(-5deg)}
 #roll .ach.an .stk{animation:stk .34s .12s cubic-bezier(.3,1.5,.5,1) both}@keyframes stk{from{transform:scale(2.6) rotate(-22deg);opacity:0}to{transform:rotate(-5deg);opacity:1}}
-@media (orientation:landscape) and (max-height:560px){#panel.end #roll .bdg{margin:2px 0 5px;gap:4px 16px}#roll .ach{gap:8px}#roll .stk{font-size:12px;line-height:13px;padding:3px 6px 2px}}
+@media (orientation:landscape) and (max-height:560px){#panel.end #roll .bdg{margin:4px 0 0;gap:4px 16px}#roll .ach{gap:8px}#roll .stk{font-size:12px;line-height:13px;padding:3px 6px 2px}}
 </style>
 <style>
 :root{color-scheme:dark;--night:#1d1233;--ink:#fff6dc;--sun:#ffc928;--red:#e8483f}
@@ -60,7 +60,7 @@ canvas{display:block;width:100%;height:100%}
 #panel[hidden]{display:none}
 #panel.mid{justify-content:center;background:#1d1233a8;padding-top:20px}
 #panel.end #msg{max-width:none}#roll{width:min(350px,100vw - 40px);margin:8px auto 0}/* 결과 화면 주마등(사용자 아이디어, 2026-12-29) */
-#roll{box-sizing:border-box;padding:6px 8px 8px}#roll .cap,#roll .tot,#roll .bdg{text-shadow:0 2px #1d1233,0 -2px #1d1233,2px 0 #1d1233,-2px 0 #1d1233,2px 2px #1d1233,-2px 2px #1d1233,2px -2px #1d1233,-2px -2px #1d1233}/* 뒤 상자는 없애고 글자에 어두운 테두리(사용자 의견, 2026-12-30) */#roll .bdg{margin-top:12px;font-size:16px;line-height:22px;color:#8ff5e4}#roll .bdg:empty{display:none}#panel.end .bye{margin-top:4px;line-height:24px}#panel.end #ttl{display:none}#panel.end .tt{margin-top:14px;font-size:42px;line-height:50px;display:flex;justify-content:center}#panel.end .tt .sp{width:.35em}#roll .row span,#roll .tot,#roll .bdg div,#panel.end .tt span,#panel.end .bye{visibility:hidden}#roll .on,#panel.end .tt .on,#panel.end .bye.on{visibility:visible!important}#roll .an,#panel.end .tt .an{animation:thud .24s both}#roll .row .an,#roll .tot.an{animation:wipeL .42s cubic-bezier(.2,.75,.3,1) both}@keyframes wipeL{from{clip-path:inset(-6px 100% -6px -6px)}to{clip-path:inset(-6px -6px -6px -6px)}}/* 왼쪽부터 열리듯(사용자 의견, 2026-12-30) */#roll .bdg .an,#panel.end .bye.an{animation:pop .35s both}@keyframes thud{0%{transform:scale(1.7);opacity:0}55%{transform:scale(.94);opacity:1}100%{transform:none}}#panel.end.rl #acts{visibility:hidden}#roll .cap{margin-top:0;font-size:15px;line-height:22px;min-height:22px;color:#ffe28a}#roll .row{display:flex;gap:10px;margin:8px 4px 0}#roll .row span{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 2px 8px;font-size:17px;line-height:24px;background:#553f97;border-radius:3px;/* 납작한 카드(사용자 의견, 2026-12-30. 앞의 하이라이트·음영은 뺌) */white-space:nowrap}#roll .row i,#roll .row em{font-style:normal}#roll .row em{display:none}@media (min-height:640px){#roll .row{flex-direction:column;gap:7px;max-width:310px!important;margin:8px auto 0!important}#roll .row span{flex:none;padding:3px 12px 4px;gap:10px}#roll .row em{display:block;flex:1;text-align:left;font-size:15px;color:#e6dcff}#roll .row i{text-align:right}}/* 위에서부터 한 줄씩(사용자 의견, 2026-12-30). 가로 폰처럼 낮은 화면은 옆으로 세 칸 */#roll .row canvas{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}#roll .tot{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px;font-size:22px;line-height:38px}#roll .tot b{font-weight:400;font-size:33px;color:#ffc928}/* 최종 점수를 또렷하게(사용자 의견, 2026-12-30) */
+#roll{box-sizing:border-box;padding:6px 8px 8px}#roll .cap,#roll .tot,#roll .bdg{text-shadow:0 2px #1d1233,0 -2px #1d1233,2px 0 #1d1233,-2px 0 #1d1233,2px 2px #1d1233,-2px 2px #1d1233,2px -2px #1d1233,-2px -2px #1d1233}/* 뒤 상자는 없애고 글자에 어두운 테두리(사용자 의견, 2026-12-30) */#roll .bdg{margin-top:12px;font-size:16px;line-height:22px;color:#8ff5e4}#roll .bdg:empty{display:none}#panel.end .bye{margin-top:4px;line-height:24px}#panel.end #ttl{display:none}#panel.end .tt{margin-top:14px;font-size:42px;line-height:50px;display:flex;justify-content:center}#panel.end .tt .sp{width:.35em}#roll .row span,#roll .tot,#roll .bdg div,#panel.end .tt span,#panel.end .bye{visibility:hidden}#roll .on,#panel.end .tt .on,#panel.end .bye.on{visibility:visible!important}#roll .an,#panel.end .tt .an{animation:thud .24s both}#roll .row .an,#roll .tot.an{animation:wipeL .2s cubic-bezier(.2,.75,.3,1) both}@keyframes wipeL{from{clip-path:inset(-6px 100% -6px -6px)}to{clip-path:inset(-6px -6px -6px -6px)}}/* 왼쪽부터 열리듯(사용자 의견, 2026-12-30) */#roll .bdg .an,#panel.end .bye.an{animation:pop .35s both}@keyframes thud{0%{transform:scale(1.7);opacity:0}55%{transform:scale(.94);opacity:1}100%{transform:none}}#panel.end.rl #acts{visibility:hidden}#roll .cap{margin-top:0;font-size:15px;line-height:22px;min-height:22px;color:#ffe28a}#roll .row{display:flex;gap:10px;margin:8px 4px 0}#roll .row span{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 2px 8px;font-size:17px;line-height:24px;background:#553f97;border-radius:3px;/* 납작한 카드(사용자 의견, 2026-12-30. 앞의 하이라이트·음영은 뺌) */white-space:nowrap}#roll .row i,#roll .row em{font-style:normal}#roll .row em{display:none}@media (min-height:640px){#roll .row{flex-direction:column;gap:7px;max-width:310px!important;margin:8px auto 0!important}#roll .row span{flex:none;padding:3px 12px 4px;gap:10px}#roll .row em{display:block;flex:1;text-align:left;font-size:15px;color:#e6dcff}#roll .row i{text-align:right}}/* 위에서부터 한 줄씩(사용자 의견, 2026-12-30). 가로 폰처럼 낮은 화면은 옆으로 세 칸 */#roll .row canvas{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}#roll .tot{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px;font-size:22px;line-height:38px}#roll .tot b{font-weight:400;font-size:33px;color:#ffc928}/* 최종 점수를 또렷하게(사용자 의견, 2026-12-30) */
 #panel.end{overflow-x:hidden}#panel.end #msg{position:relative;z-index:0}#panel.end .tt{visibility:hidden;position:relative;margin:9px 0 0;font-size:42px;line-height:50px;color:#fff6dc;text-shadow:0 3px #1d1233,0 -3px #1d1233,3px 0 #1d1233,-3px 0 #1d1233,2px 2px #1d1233,-2px 2px #1d1233,2px -2px #1d1233,-2px -2px #1d1233}#panel.end .tt.on{visibility:visible}#panel.end .tt span{visibility:inherit;position:relative;white-space:pre}#panel.end .tt .fx{position:absolute;z-index:-1;left:50%;top:50%;width:420px;height:340px;transform:translate(-50%,-50%);image-rendering:pixelated;pointer-events:none}#panel.end .tt.an{animation:shout .42s both}@keyframes shout{0%{transform:scale(.3);opacity:0}45%{transform:scale(1.18) rotate(-2deg);opacity:1}65%{transform:scale(.96) rotate(1.5deg)}82%{transform:scale(1.04)}100%{transform:none}}#panel.end .bye{margin-top:7px}
 #panel.end #acts .go,#panel.end #acts .go:active{padding:0;border:0;background:none;box-shadow:none;transform:none;touch-action:manipulation}#panel.end .gob{display:block;box-sizing:border-box;width:100%;min-height:52px;padding:8px 18px;border:3px solid #fff0b0;border-radius:6px;background:var(--sun);box-shadow:0 4px 0 #150b28;pointer-events:none}#panel.end:not(.rl) .gob{animation:boing .75s .3s both,nudge 2.6s 1.7s ease-in-out infinite}/* 누르는 자리(button)는 절대 움직이지 않고 안쪽 .gob만 움직인다. 버튼 자체를 움직이고 :active에서 animation을 껐더니, 손을 떼는 순간 크기 0부터 다시 시작해 아이폰에서 안 눌렸다(사용자 제보, 2026-12-30) */@keyframes boing{0%{transform:scale(0)}38%{transform:scale(1.14,.86)}56%{transform:scale(.92,1.12)}72%{transform:scale(1.05,.95)}86%{transform:scale(.98,1.02)}100%{transform:none}}@keyframes nudge{0%,46%,100%{transform:none}8%{transform:scale(1.05,.9)}16%{transform:translateY(-9px) scale(.97,1.07)}25%{transform:scale(1.04,.93)}33%{transform:translateY(-4px) scale(.99,1.03)}40%{transform:scale(1.01,.98)}}@media (prefers-reduced-motion:reduce){#panel.end:not(.rl) .gob{animation:none}} /* 연출이 끝나면 버튼이 띠용 나타나고, 가끔 띠용거리며 눌러 달라고 한다(사용자 아이디어, 2026-12-30) */
 @media (min-height:640px){#roll .row{gap:5px}#roll .row span{padding:1px 12px 3px}#roll .tot{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;max-width:310px;margin:6px auto 0;padding:0 14px;line-height:35px}#roll .tot b{margin:0;text-align:right}/* 위 세 줄과 양 끝을 맞춘다(사용자 제보, 2026-12-30) */#roll .bdg{margin-top:4px;line-height:20px}}@media (min-height:640px) and (min-width:700px){#roll .bdg{display:flex;justify-content:center;gap:20px}}
@@ -92,7 +92,7 @@ canvas{display:block;width:100%;height:100%}
 #acts .st{flex:1 1 0;padding:8px 2px;font-size:13px;word-break:keep-all;line-height:1.3}
 #acts .st:disabled{opacity:.5;cursor:default}
 #acts small{display:block;font-size:13px;color:#ffe28a}
-/* PC에서만 노란 버튼에 Enter 표시(사용자 의견, 2026-12-31). 이름 칸이 있으면 Enter가 이름을 남기므로 숨긴다 */@media (hover:hover) and (pointer:fine){#acts .go{position:relative}#panel.end #acts .gob{position:relative}#panel:not(.end) #acts .go::before,#panel.end #acts .gob::before{content:"Enter";position:absolute;right:18px;top:50%;transform:translateY(-50%);padding:2px 8px;border:2px solid #7a3d05;border-radius:8px;font-size:13px;line-height:1.2;color:#7a3d05;pointer-events:none}#panel:has(#nm) #acts .go::before,#panel:has(#nm) #acts .gob::before{display:none!important}}
+/* PC에서만 노란 버튼에 Enter 표시(사용자 의견, 2026-12-31). 이름 칸이 있으면 Enter가 이름을 남기므로 숨긴다 */@media (hover:hover) and (pointer:fine){#acts .go{position:relative}#panel.end #acts .gob{position:relative}#panel:not(.end) #acts .go::before,#panel.end #acts .gob::before{content:"Enter";position:absolute;right:18px;top:50%;transform:translateY(-50%);padding:2px 8px;border:2px solid #7a3d05;border-radius:8px;font-size:13px;line-height:1.2;color:#7a3d05;pointer-events:none}#album .ft button{position:relative;padding-inline:84px}#album .ft button::before{content:"Enter";position:absolute;right:16px;top:50%;transform:translateY(-50%);padding:2px 8px;border:2px solid #7a3d05;border-radius:8px;font-size:13px;line-height:1.2;color:#7a3d05;pointer-events:none}#panel:has(#nm) #acts .go::before,#panel:has(#nm) #acts .gob::before{display:none!important}}
 #acts .go small{font-size:15px;color:#7a3d05}
 #who{display:flex;gap:10px;width:100%;max-width:460px;margin-top:auto}
 :is(#who,#acts .wr) button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:6px 10px;border-radius:16px;background:#2c1b4dd8;box-shadow:0 4px 0 #150b28;border:3px solid transparent}
@@ -315,11 +315,11 @@ const SLOTS=[...Object.keys(WHO).map(w=>[WHO[w],w,[['idle','대기'],['run1','�
  ['몬스터','foe',[['j','서류 뭉치'],['f','전화기'],['b','메일 폭탄'],['u','압정뭉치'],['d','스테이플러'],['x','가위'],['v','뚫어뻥'],['n','보안 드론'],['pin','뒤집힌 압정'],['task','떠넘긴 일감']]],
  ['아이템','item',[['coin','야근수당'],['key','숨은 아이템'],['coffee','커피'],['ramen','컵라면'],['drink','에너지드링크']]],
  ['배경','bg',[['title','첫 화면'],['0','1~4층'],['1','5~8층'],['2','9~12층'],['3','13~16층'],['4','17~20층']]]];
-const TX={title:['게임 제목','굿앤그컴퍼니'],intro:['첫 화면 이야기','악독한 굿앤그컴퍼니가\n{상대를} 야근지옥에 가뒀어요.\n밀린 야근수당을 챙겨 퇴근시키러 가요!'],boss3:['1번 보스 이름','북대리'],boss0:['2번 보스 이름','북팀장'],boss1:['3번 보스 이름','북부장'],boss4:['4번 보스 이름','북본부장'],boss:['5번 보스 이름','북대표'],s1:['8층 이름','팀장실'],s2:['12층 이름','부장실'],item:['숨은 아이템 이름','열쇠'],bubble:['구출된 친구의 말','드디어 퇴근이다!'],endT:['엔딩 제목','퇴근 성공!'],endM:['엔딩 메시지','{상대와} 함께 퇴근하겠습니다~!'],endA:['앨범 첫 줄','{상대와} 무사히 퇴근!'],endB:['앨범 둘째 줄','I LOVE MY JOB! 하지만 휴식도 소중해요💕']};
+const TX={title:['게임 제목','굿앤그컴퍼니'],intro:['첫 화면 이야기','악독한 굿앤그컴퍼니가\n{상대를} 야근지옥에 가뒀어요.\n밀린 야근수당을 챙겨 퇴근시키러 가요!'],boss3:['1번 보스 이름','북대리'],boss0:['2번 보스 이름','북팀장'],boss1:['3번 보스 이름','북부장'],boss4:['4번 보스 이름','북본부장'],boss:['5번 보스 이름','북대표'],s1:['8층 이름','팀장실'],s2:['12층 이름','부장실'],item:['숨은 아이템 이름','열쇠'],bubble:['구출된 친구의 말','드디어 퇴근이다!'],endT:['엔딩 제목','퇴근 성공!'],endM:['엔딩 메시지','이만 퇴근하겠습니다~!'],endA:['앨범 첫 줄','{상대와} 함께 무사히 퇴근!'],endB:['앨범 둘째 줄','I LOVE MY JOB! 하지만 휴식도 소중해요💕']};
 let artOn=0; // 기본 그림을 다 받았는지(최대 12초). 그 전에는 코드로 그린 임시 캐릭터를 그리지 않는다(새로고침할 때 흰 캐릭터가 잠깐 보인다는 사용자 의견, 2026-12-23)
 const IMG={},SRC={},ART={};let cfg={t:{},z:{}}; // IMG: 이 기기에서 바꾼 그림, ART: art/ 폴더 기본 그림
 /* art/ 폴더 기본 그림. 파일을 넣고 이름을 여기에 적으면 모든 사람에게 보인다 */
-const ART_FILES=['key_desk','bok_desk','key_glide','bok_glide',...['key','bok'].flatMap(w=>['idle','run1','run2','jump','hurt','caged','free'].map(k=>w+'_'+k)),...[0,1,2,3,4].flatMap(i=>['fly','slam','stun'].map(k=>'k'+i+'_'+k)),'k3_look','urgent','foe_n1','foe_n2','foe_nw','drone1','drone2','dronex','plane','stamp0','stamp1','cooler0','cooler1','cooler2','cooler3',...['j','f','b','u','d','x','v','v1','v2','pin','task'].map(k=>'foe_'+k),...['coin','key','coffee','ramen','drink'].map(k=>'item_'+k)];
+const ART_FILES=['key_desk','bok_desk','key_glide','bok_glide',...['key','bok'].flatMap(w=>['idle','run1','run2','jump','hurt','caged','free'].map(k=>w+'_'+k)),...[0,1,2,3,4].flatMap(i=>['fly','slam','stun'].map(k=>'k'+i+'_'+k)),'k3_look','urgent','foe_n1','foe_n2','foe_nw','drone1','drone2','dronex','plane','stamp0','stamp1','yagun0','yagun1','cooler0','cooler1','cooler2','cooler3',...['j','f','b','u','d','x','v','v1','v2','pin','task'].map(k=>'foe_'+k),...['coin','key','coffee','ramen','drink'].map(k=>'item_'+k)];
 const artSrc=id=>'art/'+id.replace(/^key_/,'cap_')+(id==='key_desk'?'4':id==='item_coin'?'3':id==='foe_task'||id==='urgent'?'2':/^k\d_/.test(id)?'5':/_desk$|^bok_/.test(id)?'3':'')+'.png'; // 보스는 5(Codex 최종 디자인, 2026-12-22). 이름 끝의 3은 선을 다듬은 최종판(2026-12-20 사용자 확정). 키인턴 책상만 4(눈물을 양쪽 눈에, 사용자 요청). 키인턴은 검은 모자(cap_*)가 기본. 모자 없는 그림은 key_*로 남겨 둠
 try{const q=JSON.parse(localStorage.getItem('game-cfg'));if(q)cfg={t:q.t||{},z:q.z||{},px:q.px}}catch(e){}
 const dot=()=>cfg.px!==0,small=im=>dot()&&im.height<=160&&c===low;
@@ -349,8 +349,8 @@ const seq=(a,step,type,v)=>{if(ac)a.forEach((f,i)=>tone(f,ac.currentTime+i*step,
  박자가 애매하다는 사용자 의견(2026-12-25): 전에는 짧은 음이 항목마다 끊기고, 빠르기가 다른 배경 음악과 겹쳤다. from 시작 묶음(0~2), wait 기다리는 초. 돌려주는 함수를 부르면 멈춘다 */
 const ROLL=[[523,659,784,1047],[698,880,1047,1397],[784,988,1175,1568]],
  chord=(s,out,k=1)=>{[1047,1319,1568,2093].forEach((f,i)=>tone(f*k,s,.5,i<3?'triangle':'square',i<3?.15:.035,0,out));tone(131*k,s,.35,'triangle',.3,0,out)},
- roll=(from=0,wait=0,k=1,end=1)=>{if(!ac||ac.state!=='running')return()=>{};const g=ac.createGain(),s=ac.currentTime+wait+.02;g.connect(master);let n=0;
-  for(const q of ROLL.slice(from)){tone(q[0]*k/4,s+n*.1,.3,'triangle',.24,0,g);q.forEach((f,i)=>tone(f*k,s+(n+i)*.1,.13,'square',i?.055:.085,0,g));n+=4}if(end)chord(s+n*.1,g,k);return()=>g.disconnect()};
+ roll=(from=0,wait=0,k=1,end=1,to=3)=>{if(!ac||ac.state!=='running')return()=>{};const g=ac.createGain(),s=ac.currentTime+wait+.02;g.connect(master);let n=0;
+  for(const q of ROLL.slice(from,to)){tone(q[0]*k/4,s+n*.1,.3,'triangle',.24,0,g);q.forEach((f,i)=>tone(f*k,s+(n+i)*.1,.13,'square',i?.055:.085,0,g));n+=4}if(end)chord(s+n*.1,g,k);return()=>g.disconnect()};
 /* 엘리베이터 표시판 소리: 전에 쓰던 "또르르르 띵"(카드와 같은 소리라 이상하다는 사용자 의견, 2026-12-25). 전에는 항목 사이가 끊겨 박자가 애매했으니 0.05초마다 고르게 울린다 */
 const ding=(s,out)=>[1319,1760].forEach((f,i)=>tone(f,s+i*.1,.18,'triangle',.22,0,out)),
  lift=()=>{if(!ac||ac.state!=='running')return()=>{};const g=ac.createGain(),s=ac.currentTime+.02;g.connect(master);for(let i=0;i<24;i++)tone(700+i*21,s+i*.05,.04,'square',.06,0,g);ding(s+1.2,g);return()=>g.disconnect()};
@@ -484,7 +484,7 @@ function build(n){
   g(167,183);g(195,217);cp(169);e('d',175);s(177,7,'?c?c?');s(179,10,'^^');e('n',182,2.5,174);dr(186.5,8.6,1.2,0,1);dr(191,8.2,1.2,90);s(186,5,'oo');s(190,5,'oo');dr(198,8.4);s(197,4,'S');s(200,10,'^^');e('f',198);e('n',200,2.5,192);e('d',204);e('u',207);gt(210);
  }else if(n==='f20'){ // 20층: 북대표
   const sw=(a,b,o)=>L.sw.push({a:a*T,b:b*T,n:0,sp:96,per:100,w:56,st:6,...o});L.sw=[];L.tag='야근';L.lamp=[4,10,16,22,28,34,40,46,52,58,64,70,76,82,88].map(x=>({x:x*T,off:0})); // 몬스터와 옛 장치 없이 "전 직원 야근"만 점점 세게(앞 구간이 이전 층 답습이라 애매하다는 사용자 의견, 2026-12-25)
-  g(0,22);sg(3,'야근 도장을 조심하세요!');s(4,10,'ooo');sw(9,22,{sp:128,per:115,w:66,st:7});s(11,10,'o');s(15,10,'o');s(19,10,'o');s(23,9,'===');s(24,6,'S');
+  g(0,22);sg(3,'야근을 조심하세요!');s(4,10,'ooo');sw(9,22,{sp:128,per:115,w:66,st:7});s(11,10,'o');s(15,10,'o');s(19,10,'o');s(23,9,'===');s(24,6,'S');
   g(26,47);cp(27);s(28,7,'c?H');sw(32,47,{});for(const x of[33,36,39,42,45])s(x,10,'oo');s(38,8,'===');s(39,5,'S');s(48,8,'oooo');
   g(52,69);cp(53);sw(56,69,{alt:1,per:136,w:54});s(59,7,'c?c');s(71,8,'===');s(71,7,'o');s(73,7,'o');s(72,5,'S');
   g(75,123);cp(76);sw(78,90,{d:0,alt:1,per:124,w:50});s(82,7,'?c?');cp(91);office(113,94);
@@ -528,7 +528,7 @@ function build(n){
   g(87,108);cp(89);s(92,7,'?H?');e('u',97);bl(100,107,-1);s(104,10,'^');s(103,7,'oo');s(109,7,'ooo');
   g(113,118,9);s(114,8,'ooo');sg(113.5,'서류 더미는 밟으면 무너져요!',0,1);s(121,9,'~~');s(125,8,'~~');s(121,6,'oo');
   g(129,151);cp(131);s(134,10,'J');s(137,4,'===');s(138,3,'S');s(139,7,'c?c?');e('b',142,4);e('j',146);bl(147,151,1);s(153,7,'oooo');
-  g(157,206);cp(159);bl(164,174,-1);s(166,7,'?c?');s(170,10,'ooo');e('j',177);s(180,10,'J');s(183,4,'=====');s(183,3,'ooooo');s(185,1,'S');e('f',187);e('b',191,7);bl(189,196,1);gt(200);
+  g(157,206);cp(159);bl(164,174,1)/* 드링크 바로 뒤라 앞으로 흐른다: 거꾸로 흐르면 빨라진 느낌이 안 난다(사용자 의견, 2026-12-31) */;s(166,7,'?c?');s(170,10,'ooo');e('j',177);s(180,10,'J');s(183,4,'=====');s(183,3,'ooooo');s(185,1,'S');e('f',187);e('b',191,7);bl(189,196,-1);gt(200);
  }else if(n==='f5'){ // 5층: 정전
   L.dark=1;g(0,34);sg(4,'불이 꺼지면 빛나는 코인을 따라가세요!');s(8,10,'oooo');s(15,7,'?c?');e('j',20);s(24,10,'^^');s(24,7,'oo');e('f',30);s(35,8,'ooo');
   g(39,50,9);s(41,8,'ooo');e('j',47,8);s(51,7,'ooo');g(54,76);cp(56);s(60,7,'c?');s(96,7,'H');s(66,10,'J');s(69,4,'=====');s(69,3,'ooooo');s(75,2,'S');e('u',73);s(77,7,'oooo');
@@ -692,6 +692,7 @@ function rollOk(x,y,d){ // 커피가 굴러 떨어질 쪽: 상자 줄 끝 바로
  let a=x;while(solid(at(a+d,y)))a+=d;for(const n of[a+d,a+d*2])for(let b=y;b<=H;b++){const k=b>=H?'.':at(n,b);if(solid(k)){if(b-y>5||b-y<2)return 0;break}if(k==='^'||k==='J'||b>=H)return 0}return 1}
 function rollDir(x,y){
  const f=p.f||1;return rollOk(x,y,f)?f:rollOk(x,y,-f)?-f:f}
+let YGY=31,YGC=['#fff','#3b1d05']; // 야근 공격 그림(모니터)에서 글자 높이, 글자색(떨어질 때, 찍힌 순간)
 function bolt(x,y,warn=48,dl=0){bolts.push({x,y,t:-dl,warn})} // dl: 이만큼 기다렸다가 예고를 시작한다
 /* 전 직원 야근: 도장이 x0~x1을 sp 간격으로 쓸고 지나간다. 사이사이가 안전하다. d 1 왼쪽부터, -1 오른쪽부터, 0 양쪽 끝에서 가운데로. st 다음 도장까지 프레임 */
 const sweep=(x0,x1,sp,w,st,d,dl=0)=>{const X=[];for(let x=x0;x<x1-12;x+=sp)X.push(x);X.forEach((x,i)=>bolt(x,11*T,w+st*(d>0?i:d<0?X.length-1-i:min(i,X.length-1-i)),dl))};
@@ -773,7 +774,7 @@ function step(){
  if(mode!=='play')return;
  for(const q of L.cp)if(!q.on&&abs(p.x-q.x)<22&&abs(p.y+28-q.y)<90){q.on=true;cpI=L.cp.indexOf(q);cpF=frames;sfx.cp();puff(q.x,q.y-60,12,'#ffc928');pop(q.x,q.y-70,'여기부터 다시!')}
  /* 사탕 */
- for(let i=items.length;i--;){const q=items[i];if(q.l&&!--q.l){puff(q.x+10,q.y+10,8,'#5fe0d4');items.splice(i,1);continue}q.vy=min(q.vy+.35,6);if(q.top!=null&&q.y>q.top)q.vx*=.88;const z=move(q);if(z.down){q.vy=0;if(q.pw||q.top!=null&&q.y>q.top)q.vx=0/* 북대표 드링크(pw)는 떨어진 자리에 남아 있다가 원하는 때에 먹는다(사용자 의견, 2026-12-30) */}if(hit(p,q)){if(q.k==='drink'){items.splice(i,1);drink(q.x+10,q.y,q.pw);continue}
+ for(let i=items.length;i--;){const q=items[i];if(q.l&&!--q.l){puff(q.x+10,q.y+10,8,'#5fe0d4');items.splice(i,1);continue}q.vy=min(q.vy+.35,6);if(q.top!=null&&q.y>q.top)q.vx*=.88;const z=move(q);if(z.down){q.vy=0;if(q.pw||q.top!=null&&q.y>q.top)q.vx=0/* 북대표 드링크(pw)는 떨어진 자리에 남아 있다가 원하는 때에 먹는다(사용자 의견, 2026-12-30) */}if(hit(p,q)){if(q.k==='drink'){items.splice(i,1);drink(q.x+10,q.y,q.pw);if(q.pw)rush();continue}
    if(hearts>=3){if(!q.told){q.told=1;pop(q.x+10,q.y,'체력이 가득해요')}} // 가득 차면 먹지 않고 남겨 둔다
    else{items.splice(i,1);sfx.candy();if(q.k==='ramen'){hearts=3;pop(q.x+10,q.y,'야근엔 역시 컵라면!')}else{hearts++;pop(q.x+10,q.y,'체력 +1')}}}else if(q.y>600)items.splice(i,1)}
  /* 몬스터: j 젤리, f 개구리, b 번개구름, u 밤송이(밟기 불가) */
@@ -814,7 +815,7 @@ function step(){
  for(const z of L.zap)if((t+z.ph)%150===0&&abs(z.x-p.x)<600)bolt(z.x,z.y);
  if(L.sw)hallStep();
  for(let i=bolts.length;i--;){const b=bolts[i];if(++b.t===b.warn){if(abs(b.x-p.x)<400){sfx.zap();shake=max(shake,4)}puff(b.x,b.y,8,'#fff3a8',4)}
-  if(b.t>b.warn&&b.t<b.warn+16&&abs(p.x+9-b.x)<21&&p.y<b.y)hurt();if(b.t>b.warn+22)bolts.splice(i,1)}
+  if(b.t>b.warn&&b.t<b.warn+16&&abs(p.x+9-b.x)<21&&p.y<b.y){if(p.pow>0&&!clearT){puff(b.x,p.y,12,'#ffd23a',5,5);sfx.box();shake=max(shake,5);bolts.splice(i,1);continue}hurt()}if(b.t>b.warn+22)bolts.splice(i,1)}
  for(let i=waves.length;i--;){const w=waves[i];w.x+=w.v;if(w.x<L.arena[0]+8||w.x>L.arena[1]-8){waves.splice(i,1);continue}if(hit(p,{x:w.x-9,y:w.y-18,w:18,h:18}))hurt()}
  for(let i=shots.length;i--;){const q=shots[i];if(q.g)q.vy=min(q.vy+q.g,7);q.x+=q.vx;q.y+=q.vy;q.n++;if(q.n>260||q.y>11*T-4){puff(q.x,q.y,4,'#fff',2,3);shots.splice(i,1);continue}if(hit(p,{x:q.x-8,y:q.y-8,w:16,h:16})){shots.splice(i,1);hurt()}}
  if(L.arena){bossStep();heapEnd(boss);taskStep();pileStep();orgStep()}
@@ -841,7 +842,9 @@ const BOSS=[{k:3,nm:'boss3',ai:'senior',ttl:'업무 인수인계',no:'업무 반
  {k:4,nm:'boss4',ai:'stamp',ttl:'조직 개편 발표',hi:'오늘부로 조직을 개편합니다!',ow:'자네 부서부터 없애겠네!',no:'개편안 반대!',win:['북본부장님의 부당한','인사 개편을 무산시켰다!'],hp:5,gap:100,n:2,stun:185,wave:2.6,slams:1,thr:0,org:1,tag:'발령',amp:170,warn:66},
  {k:2,nm:'boss',ai:'stamp',ttl:'전 직원 야근 선포',no:'야근 반대!',win:['북대표님의 야근 선포를','끝까지 막아냈다!'],hp:6,gap:140,n:1,stun:180,wave:2.6,slams:1,thr:0,amp:175,warn:64,rain:1,dk:[5,3],tag:'야근',ph:[{say:'오늘은 전 직원 야근이다!'},{n:2,say:'퇴근? 그게 뭔가?'},{alt:1,gap:210,say:'자리를 옮겨도 야근이야!'},{zig:3,gap:350,say:'퇴근했다고? 바로 다시 출근해!'},{mid:1,n:2,say:'양쪽 문 다 잠갔네!'},{mid:1,alt:2,n:1,gap:248,say:'야근은 끝나지 않아!!'}]}]; // 북대표: "전 직원 야근"(rain) 하나만 맞을수록 커진다(ph): 한 방향 → 안전한 자리가 바뀜(alt) → 양쪽에서 동시에(mid). 옛 보스 공격을 차례로 다시 쓰던 "라떼 시절"은 답습 느낌이라 뺐다(사용자 승인, 2026-12-25). 대사는 Claude가 쓴 임시 문구
 const bs=()=>{const S=bi(),q=S?.ph?.[S.hp-(boss?.hp??S.hp)]||(boss?.hp<=2?S?.late:0),B=q?{...S,...q}:S;return B}; // 지금 쓰는 공격까지 합친 보스 수치
-const CUPS='다 피했어? 커피 마시고 야근해!',CUPD='이것도 피했어? 마시고 철야해!',cupD=B=>B.hp===3,bsay=(B,s,n=80)=>{B.say=s;B.sn=n}; // 보스 말풍선
+const CUPS='다 피했어? 커피 마시고 야근해!',CUPD='이것도 피했어? 마시고 철야해!',CUPR='마셨어? 그럼 지금부터 야근!',cupD=B=>B.hp===3,bsay=(B,s,n=80)=>{B.say=s;B.sn=n}; // 보스 말풍선
+/* 북대표 드링크를 마시는 순간 빈틈없는 야근 공격이 왕복으로 쏟아진다. 카페인(150프레임) 안에 모두 끝나고, 그동안 북대표의 다음 행동은 멈춘다(B.ov). 전에는 효과가 다 끝난 뒤에야 공격이 와서 드링크가 쓸모없었다(사용자 의견, 2026-12-31) */
+const rush=()=>{const B=boss;if(!B||B.st==='die')return;const[a,b]=L.arena;B.ov=140;bsay(B,CUPR,110);sweep(a+24,b,44,34,3,1);sweep(a+46,b,44,34,3,-1,44)};
 function bossStep(){
  const[a,b]=L.arena,G=11*T,S=bs(),sr=S.ai==='senior';
  if(!boss){if(p.x>a+50&&!beat){boss={x:sr?b-130:a+340,y:-120,w:112,h:76,hp:S.hp,st:'in',n:0,c:0,sl:0,vy:0,fl:0,d:-1};sfx.slam();L.lw=[floor(a/T)-1,L.m.slice(0,11).map(r=>r[floor(a/T)-1]),0]}return}
@@ -866,6 +869,7 @@ if(B.fl>0)B.fl--;if(B.sn>0)B.sn--;
 const ZS=8,ZD=96; // 왕복 야근(zig, 북대표 4단계): 도장이 한쪽 끝에서 쓸고 지나가면 옆 칸으로, 반대쪽에서 되돌아오면 다시 옆 칸으로. ZS 도장 간격, ZD 왕복 간격(프레임). 타이밍만 맞으면 피할 수 있게 해 달라는 사용자 아이디어(2026-12-29)
 function stampAI(B,S,a,b,G,fast){
  const fly=2.3*T;
+ if(B.ov>0){B.ov--;if(B.st==='aim'||B.st==='fly'){B.n--;B.y+=(fly+sin(t*.07)*8-B.y)*.08;return}}
  if(B.st==='in'){if(S.hi&&B.n===45)bsay(B,S.hi,130);B.y+=(fly-B.y)*.05;if(B.n>90){B.st='fly';B.n=0}}
  else if(B.st==='fly'){
   const X=(a+b)/2-56+sin(t*.02*(1+fast*.12))*S.amp;B.x+=clamp(X-B.x,-4,4);B.y+=(fly+sin(t*.07)*8-B.y)*.08;
@@ -996,7 +1000,7 @@ function album(done){
   go=now=>{if(ALB!==A)return;const t=max(0,(now-t0)/1000);if(n<4&&!t1&&t>=nt)next(t);else if(n===4&&t>=nt){A.classList.add('say');if(!t1&&t>=nt+EB)fin()}if(!calm)P.forEach((q,i)=>{if(i<n&&(t1||i>=n-2))eFx(i,q.x,t)});if(t1&&(skt<0||t-skt>(calm?.5:.07))){skt=t;sky(calm?2:t)}requestAnimationFrame(go)};
  const leave=()=>{removeEventListener('keydown',tap,true);ALB=null;A.classList.add('out');setTimeout(()=>A.remove(),400);done()},
   zoom=f=>{const b=D.querySelector('.big');b?.classList.remove('big');if(!b&&f)f.classList.add('big');A.classList.toggle('zoom',!b&&!!f);if(b||f)sfx.open()},
-  tap=e=>{const K=e.type==='keydown';if(K&&!/^(Enter| |Escape|ArrowUp|z|x)$/i.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();const now=performance.now();if(e.repeat||now-t0<700)return;if(!t1){if(now-lt0<250)return;lt0=now;if(n<4&&e.key!=='Escape'){sk=1;sfx.open();return next((now-t0)/1000)}return fin(1)}if(now-t1<600)return; /* 누르면 다음 사진, 마지막 사진에서 누르면 앨범(사용자 요청, 2026-12-29) */ // 뛰던 손가락에 바로 넘어가지 않게 0.7초는 무시
+  tap=e=>{const K=e.type==='keydown';if(!K&&e.detail)document.activeElement?.blur?.();/* 사진을 마우스로 누른 뒤에도 Enter가 처음 화면으로 가게 */if(K&&!/^(Enter| |Escape|ArrowUp|z|x)$/i.test(e.key))return;e.preventDefault();e.stopImmediatePropagation();const now=performance.now();if(e.repeat||now-t0<700)return;if(!t1){if(now-lt0<250)return;lt0=now;if(n<4&&e.key!=='Escape'){sk=1;sfx.open();return next((now-t0)/1000)}return fin(1)}if(now-t1<600)return; /* 누르면 다음 사진, 마지막 사진에서 누르면 앨범(사용자 요청, 2026-12-29) */ // 뛰던 손가락에 바로 넘어가지 않게 0.7초는 무시
    const q=K?document.activeElement:e.target,f=q.closest?.('.ph');if(D.querySelector('.big')||f)zoom(f);else if(K&&e.key!=='Escape'||q.closest?.('button'))leave()};
  P.forEach((q,i)=>{q.f.tabIndex=0;q.f.setAttribute('role','button');q.f.setAttribute('aria-label',EALT[i]+' 크게 보기')});
  A.addEventListener('click',tap);addEventListener('keydown',tap,true);go(t0)}
@@ -1403,7 +1407,7 @@ function gateRays(x,y,o,f){ // 빛줄기: 문틀을 그린 뒤에 그리고, 열
  for(let i=0;i<9;i++){const a=-Math.PI*(.03+i*.94/8)+sin(t*.011+i*1.7)*.05,w=.055+.03*sin(t*.028+i*2.3),d1=edge(a-w),d2=edge(a+w);beam(x+cos(a-w)*d1,Y+sin(a-w)*d1,x+cos(a-w)*r,Y+sin(a-w)*r,x+cos(a+w)*r,Y+sin(a+w)*r,x+cos(a+w)*d2,Y+sin(a+w)*d2)}}
 function gateFront(x,y,o,f){ // 문 앞으로 번지는 빛: 문틀의 환한 테두리, 바닥에 깔리는 빛, 떠다니는 빛가루
  const k=o/24,rgb=stage?'255,236,170':'255,214,90';c.fillStyle=glow(x,y-42,78,.5*k*(1+f/45),rgb);beam(x-78,y-112,x+78,y-112,x+78,y,x-78,y);
- for(const[w,a]of[[1,.4],[.6,.45]]){c.globalAlpha=k*a;po(stage?'#ffe9a0':'#fff0b0',x-o-6*w,y,x+o+6*w,y,x+(o+64)*w,y+30,x-(o+64)*w,y+30)}
+ const fl=c.createLinearGradient(0,y,0,y+30),fc=stage?'#ffe9a0':'#fff0b0';fl.addColorStop(0,fc);fl.addColorStop(.25,fc);fl.addColorStop(1,fc+'00'); /* 바닥 빛은 끝으로 갈수록 투명하게(뚝 끊겨 보인다는 사용자 의견, 2026-12-31) */for(const[w,a]of[[1,.4],[.6,.45]]){c.globalAlpha=k*a;po(fl,x-o-6*w,y,x+o+6*w,y,x+(o+64)*w,y+30,x-(o+64)*w,y+30)}
  for(let i=0;i<8;i++){const u=(t*.6+i*13)%100;c.globalAlpha=k*.9*sin(u/100*Math.PI);rr(x+sin(i*2.4)*(o+44)+sin(u*.06+i)*5,y-6-u*.95,3,3,0,'#fffbe0')}c.globalAlpha=1}
 function bossEdge(B){ // 보스가 화면 밖으로 거의 나가면 가장자리에 얼굴과 화살표로 어느 쪽인지 알려 준다(폰 세로)
  if(B.st==='in'||B.st==='die')return;const r=B.x+40>cam+vw?1:B.x+72<cam?-1:0;if(!r)return;
@@ -1434,7 +1438,7 @@ function scene(){
  for(const z of L.lz){if(abs(z.x-cam-vw/2)>vw)continue;const u=(t+z.ph)%150,on=lzOn(z),w=p.cz>0?p.cz<45&&(t+p.cz+z.ph)%150<70:u>122;rr(z.x-11,z.t-10,22,12,2,'#3a3548');rr(z.x-11,z.b-7,22,8,1,'#3a3548');ci(z.x,z.t-4,3,on?'#ff5a4f':w&&t%8<4?'#ffc928':'#7df0a0');
   if(on){c.globalAlpha=.3;rr(z.x-9,z.t+2,18,z.b-z.t-8,0,'#ff3b4f');c.globalAlpha=1;rr(z.x-4,z.t+2,8,z.b-z.t-8,0,'#ff3b4f');rr(z.x-1.5,z.t+2,3,z.b-z.t-8,0,'#ffe1e1')}else if(w&&t%8<4){c.globalAlpha=.55;rr(z.x-1,z.t+2,2,z.b-z.t-8,0,'#ff5a4f');c.globalAlpha=1}} // 레이저 보안문
  heatDraw();
- for(const w of L.wind){if(w.x>cam+vw||w.x+w.w<cam)continue;const h=w.b-w.t;c.globalAlpha=.2;rr(w.x,w.t,w.w,h,0,'#4fb8ea');for(let i=0;i<9;i++){const u=(t*(2.6+hash(i)*1.6)+hash(i+20)*h)%h,X=w.x+6+hash(i+7)*(w.w-12);c.globalAlpha=.75*sin(u/h*Math.PI);rr(X+sin(u*.04+i)*4,w.b-u-22,4,22,0,i%2?'#ffffff':'#7fd0f5');if(i<3)rr(w.x+12+hash(i+3)*(w.w-24)+sin(u*.05+i*2)*9,w.b-((u*1.3)%h),5,6,0,'#fff6dc')}c.globalAlpha=1} // 환풍구 바람
+ for(const w of L.wind){if(w.x>cam+vw||w.x+w.w<cam)continue;const h=w.b-w.t;c.globalAlpha=.2;const wg=c.createLinearGradient(0,w.t,0,w.b);wg.addColorStop(0,'#4fb8ea00');wg.addColorStop(min(.5,44/h),'#4fb8ea');wg.addColorStop(1,'#4fb8ea');rr(w.x,w.t,w.w,h,0,wg);/* 위쪽 끝만 투명하게. 좌우는 탈 수 있는 범위라 또렷하게 둔다(2026-12-31) */for(let i=0;i<9;i++){const u=(t*(2.6+hash(i)*1.6)+hash(i+20)*h)%h,X=w.x+6+hash(i+7)*(w.w-12);c.globalAlpha=.75*sin(u/h*Math.PI);rr(X+sin(u*.04+i)*4,w.b-u-22,4,22,0,i%2?'#ffffff':'#7fd0f5');if(i<3)rr(w.x+12+hash(i+3)*(w.w-24)+sin(u*.05+i*2)*9,w.b-((u*1.3)%h),5,6,0,'#fff6dc')}c.globalAlpha=1} // 환풍구 바람
  for(const q of L.spot){const x=spAt(q),u=(t+q.ph)%190,on=spOn(q);if(x+q.w<cam||x-q.w>cam+vw)continue;if(on&&!(q.b&&u>96&&t%8<4)){c.globalAlpha=.16;po('#fff0a8',x-16,30,x+16,30,x+q.w/2,11*T,x-q.w/2,11*T);c.globalAlpha=.14;po('#fffbe0',x-9,30,x+9,30,x+q.w*.3,11*T,x-q.w*.3,11*T);c.globalAlpha=1}rr(x-3,-40,6,48,0,'#0f1e2e');rr(x-17,6,34,24,3,'#0f1e2e');rr(x-14,9,28,15,2,'#5d7a92');rr(x-12,24,24,6,0,on?'#fffbe0':'#31536b')} // 컨퍼런스홀 무대 조명
  for(const e of L.en)if(e.pp&&!e.dead&&e.x>cam-60&&e.x<cam+vw+60)foe(e); // 관 입구 가위는 관 뒤에 그려 가린다
  tiles();
@@ -1446,8 +1450,8 @@ function scene(){
  if(princess)cage(princess);
  for(const q of items)if(!(q.l<60&&q.l%8<4))pix(q.k,q.x+10,q.y+14+sin(t*.1)*2); // 6 올림: 가장 낮을 때도 빛나는 테두리가 바닥 타일을 덮지 않게(사용자 의견, 2026-12-30)
  for(const e of L.en)if(!(e.pp&&!e.dead)&&e.x>cam-60&&e.x<cam+vw+60){foe(e);if(p.fv>0&&!e.dead&&e.k!=='x')pix(['rice','soup','pudding'][floor(e.bx/T)%3],e.x+12,e.y-2+sin(t*.4)*2)}
- for(const b of bolts){if(b.t<0)continue;const st0=one('stamp0'),stp=(im,y)=>{blit(im,'st',b.x,y,68);const g=L.tag||bs()?.tag||'반려';label(g,b.x,y-12,g.length>2?13:15,'#fff','center')}; /* 도장: GPT 그림 A안(stamp0 떨어질 때, stamp1 찍힌 순간). 전에는 막대에 달린 간판 같아 도장인지 모르겠다는 사용자 의견(2026-12-30) */if(b.t<b.warn){c.globalAlpha=.2+.16*sin(b.t*.6);c.fillStyle='#ff5a4f';c.fillRect(b.x-20,camY,40,b.y-camY);c.globalAlpha=1;el(b.x,b.y,24,4,'#e8483f');if(b.warn-b.t<7){const y=b.y-(b.warn-b.t)*60;if(st0)stp(st0,y);else rr(b.x-21,y-26,42,26,3,'#e8483f')}}
-  else{const u=b.t-b.warn,y=b.y-(u>14?(u-14)*16:0);if(st0){el(b.x,b.y,30,5,'#fff6dc');stp(u<8&&one('stamp1')||st0,y);continue}rr(b.x-7,camY,14,y-camY-30,0,'#6b3328');rr(b.x-4,camY,4,y-camY-30,0,'#a8643a');rr(b.x-14,y-46,28,18,5,'#a8643a');rr(b.x-22,y-30,44,30,3,'#8f1f30');rr(b.x-20,y-28,40,22,2,'#e8483f');{const g=L.tag||bs()?.tag||'반려';label(g,b.x,y-11,g.length>2?13:15,'#fff','center')}el(b.x,b.y,30,5,'#fff6dc')}}
+ for(const b of bolts){if(b.t<0)continue;const g=L.tag||bs()?.tag||'반려',yg=g==='야근'&&one('yagun0'),st0=yg||one('stamp0'),st1=yg?one('yagun1'):one('stamp1'),stp=(im,y)=>{blit(im,'st',b.x,y,68);label(g,b.x,y-(yg?YGY:12),g.length>2?13:15,yg?YGC[im===st1?1:0]:'#fff','center')}; /* 도장: GPT 그림 A안(stamp0 떨어질 때, stamp1 찍힌 순간). 전에는 막대에 달린 간판 같아 도장인지 모르겠다는 사용자 의견(2026-12-30) */if(b.t<b.warn){c.globalAlpha=.2+.16*sin(b.t*.6);c.fillStyle='#ff5a4f';c.fillRect(b.x-20,camY,40,b.y-camY);c.globalAlpha=1;el(b.x,b.y,24,4,'#e8483f');if(b.warn-b.t<7){const y=b.y-(b.warn-b.t)*60;if(st0)stp(st0,y);else rr(b.x-21,y-26,42,26,3,'#e8483f')}}
+  else{const u=b.t-b.warn,y=b.y-(u>14?(u-14)*16:0);if(st0){el(b.x,b.y,30,5,'#fff6dc');stp(u<8&&st1||st0,y);continue}rr(b.x-7,camY,14,y-camY-30,0,'#6b3328');rr(b.x-4,camY,4,y-camY-30,0,'#a8643a');rr(b.x-14,y-46,28,18,5,'#a8643a');rr(b.x-22,y-30,44,30,3,'#8f1f30');rr(b.x-20,y-28,40,22,2,'#e8483f');{const g=L.tag||bs()?.tag||'반려';label(g,b.x,y-11,g.length>2?13:15,'#fff','center')}el(b.x,b.y,30,5,'#fff6dc')}}
  for(const q of shots){c.save();c.translate(q.x,q.y);if(q.box){rr(-11,-11,22,22,1,'#1d1233');rr(-9,-9,18,18,0,'#d9a869');rr(-2,-9,4,18,0,'#fff0c8');rr(3,2,4,4,0,'#e8483f');c.restore();continue}c.rotate(q.n*.12);rr(-8,-10,17,21,0,'#e8483f');rr(-7,-9,15,19,0,'#fff');for(let i=0;i<3;i++)rr(-5,-6+i*4,10,1.8,0,'#8a93a8');c.restore()}
  if(!one('urgent'))for(const w of waves){po('#ffc928',w.x-12,w.y,w.x-6,w.y-14,w.x,w.y-7,w.x+3,w.y-22,w.x+12,w.y);po('#fff6dc',w.x-5,w.y,w.x+2,w.y-12,w.x+6,w.y)} // 긴급 업무 그림이 없을 때만 옛 충격파
  if(boss){if(boss.st==='aim'||boss.st==='slam'){c.globalAlpha=.35;el(boss.x+56,11*T,50,7,'#150b28');c.globalAlpha=1}king(boss.x+56,boss.y+76,boss,t);if(boss.pb)heapDraw(boss)}
@@ -1537,8 +1541,8 @@ const lt=(s,x,y,z,f,al='center')=>{const q=LZ[z],m=q&&c===low&&(q[0]===15?G14:G1
 function slides(){const[a,b]=L.arena,m=(a+b)/2,B=boss,st=B?.st,w=st==='die'||!B&&beat?304:280,x=m-w/2,y=118,h=148,al=st==='aim'||st==='slam',S=bs(),sr=S.ai==='senior',N=S.hp,hp=B?B.hp:beat?0:N;
  if(x>cam+vw||x+w<cam)return;c.globalAlpha=.1;po('#ffffff',m-5,20,m+5,20,x+w,y,x,y);c.globalAlpha=1;rr(m-16,8,32,14,3,'#3a3548');ci(m,22,4,'#e6fbff');
  rr(x-10,y-12,w+20,12,3,'#3a3548');rr(x-5,y-2,w+10,h+7,0,'#1d1a28');const bg=al?(t%16<8?'#e8303f':'#c01f30'):st==='stun'?'#2f9d8a':st==='hit'?'#3a3f5c':'#f4f1e6';rr(x,y,w,h,0,bg);ln('#3a3548',2,m,y+h+5,m,y+h+16);ci(m,y+h+18,3,'#c9933f');
- if(al&&S.ph&&B.n<0){rr(x,y,w,h,0,'#2f9d8a');lt(cupD(B)?'카페인 타임':'커피 타임',m,y+73,44,'#fff6dc')/* 아래쪽은 북대표 말풍선 자리 */}else // 안 맞고 피해서 커피를 받는 동안
- if(al){lt(sr?'지나갈게~':S.rain?'전원 야근!':'긴급 업무!',m,y+84,44,'#fff6dc');lt(sr?'뛰어넘으세요':S.pile&&piles.some(q=>q.st===1)?'서류탑으로 유인해요!':'피하세요',m,y+118,22,'#ffd0c8')}
+ if(al&&S.ph&&B.n<0&&!(B.ov>0)){rr(x,y,w,h,0,'#2f9d8a');lt(cupD(B)?'카페인 타임':'커피 타임',m,y+73,44,'#fff6dc')/* 아래쪽은 북대표 말풍선 자리 */}else // 안 맞고 피해서 커피를 받는 동안
+ if(al){lt(sr?'지나갈게~':S.rain?'전원 야근!':'긴급 업무!',m,y+84,44,'#fff6dc');lt(sr?'뛰어넘으세요':S.pile&&piles.some(q=>q.st===1)?'서류탑으로 유인해요!':B.ov>0?'카페인으로 돌파!':'피하세요',m,y+118,22,'#ffd0c8')}
  else if(st==='stun'){lt(sr?'휴식 시간':'질문 시간',m,y+62,44,'#fff6dc');lt('지금 머리를 밟아요!',m,y+94,22,'#d8fff4');const q=sin(t*.2)*3;po('#ffe14a',m-14,y+108+q,m+14,y+108+q,m,y+128+q)}
  else if(st==='die'||!B&&beat){const r=FL.length-1-fl;S.win.forEach((q,i)=>lt(q,m,y+44+i*30,22,i?'#1f8274':'#3b1d3a'));rr(x+24,y+90,w-48,2,0,'#c9b98f');for(const q of[-1,1])lt(r?`퇴근까지 ${r}층`:'이제 퇴근하자!',m+q,y+127,33,'#2f9d8a')} // 보스마다 다른 승리 문구(사용자 아이디어, 2026-12-28)
   else if(st==='hit'){lt(S.no||'실적 하락!',m,y+40,33,'#ff9aa5');ln('#ff5a6f',6,x+36,y+60,x+96,y+74,x+130,y+68,x+190,y+116,x+240,y+128);po('#ff5a6f',x+230,y+134,x+252,y+132,x+244,y+114)}
@@ -1676,10 +1680,14 @@ let rollId=0;
 const hms=f=>{const q=floor(f/60),h=floor(q/3600);return h?h+':'+String(floor(q/60)%60).padStart(2,'0')+':'+String(q%60).padStart(2,'0'):mmss(f)};
 /* 도장 찍는 소리: 부딪히는 순간의 짧은 '탁' + 빠르게 떨어지는 몸통. 전에는 낮은 소리만 길게 끌려 텁텁했다(사용자 의견, 2026-12-30) */
 /* 촤르르: 카드를 넘기는 듯한 짧은 바스락 소리를 촘촘히. 결과 카드가 열릴 때(사용자 의견, 2026-12-30) */
-function riffle(k){if(!ac||ac.state!=='running')return;const s=ac.currentTime,n=k===3?15:11;for(let i=0;i<n;i++)nz(s+i*.027+random()*.007,.032,.05*(.5+.5*sin((i+1)/(n+1)*Math.PI)),2300+i*170+k*260,master)} // 끝의 '띵'은 뺌: 숫자가 오르는 소리(roll)와 겹친다
+function riffle(k,w=0){if(!ac||ac.state!=='running')return;const s=ac.currentTime+w,n=k===3?15:11;for(let i=0;i<n;i++)nz(s+i*.027+random()*.007,.032,.05*(.5+.5*sin((i+1)/(n+1)*Math.PI)),2300+i*170+k*260,master)} // 끝의 '띵'은 뺌: 숫자가 오르는 소리(roll)와 겹친다
 function stampSnd(b){if(!ac||ac.state!=='running')return;nz(ac.currentTime,b?.05:.035,b?.2:.13,2400,master);tone(b?520:640,0,b?.09:.07,'triangle',b?.4:.3,b?110:160);tone(b?185:250,0,b?.16:.1,'triangle',b?.3:.2,b?80:120)}
 /* "퇴근 성공!": 글자만 한 번에 나오고 컨페티가 날린다(말풍선·노란 버튼·빛줄기는 써 보고 사용자가 뺌, 2026-12-30). 1칸=2px 도트. pop이면 컨페티가 한꺼번에 터진다 */
-function fanfare(){if(!ac||ac.state!=='running')return;const s=ac.currentTime;[523,659,784].forEach((f,i)=>tone(f,s+i*.09,.2,'triangle',.17));[1047,1319,1568].forEach(f=>tone(f,s+.27,.9,'triangle',.12));tone(2093,s+.27,.7,'sine',.05);tone(2637,s+.4,.6,'sine',.035)}
+/* 미디 금관 합주 같은 빵빠레(사용자 의견, 2026-12-31): 엔딩곡과 같은 내림마장조. "빠바바 밤, 빠 밤——" 약 1.9초. 돌려주는 함수를 부르면 멈춘다 */
+function fanfare(){if(!ac||ac.state!=='running')return()=>{};const o=ac.createGain(),s=ac.currentTime+.02;o.connect(master);
+ const br=(f,a,d,v)=>{const g=ac.createGain(),l=ac.createBiquadFilter(),n=s+a;l.type='lowpass';l.frequency.setValueAtTime(f*1.5,n);l.frequency.linearRampToValueAtTime(min(f*6,7000),n+.05);l.frequency.linearRampToValueAtTime(f*3.5,n+d);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.022);g.gain.setValueAtTime(v*.85,n+max(.03,d-.08));g.gain.linearRampToValueAtTime(.0001,n+d);l.connect(g).connect(o);for(const c of[-7,7]){const q=ac.createOscillator();q.type='sawtooth';q.frequency.value=f;q.detune.value=c;if(d>.6){const w=ac.createOscillator(),k=ac.createGain();w.frequency.value=5.5;k.gain.setValueAtTime(0,n+.25);k.gain.linearRampToValueAtTime(9,n+.6);w.connect(k).connect(q.detune);w.start(n);w.stop(n+d)}q.connect(l);q.start(n);q.stop(n+d+.02)}};
+ for(const[a,d,...f]of[[0,.1,466,392,311],[.12,.1,466,392,311],[.24,.1,466,392,311],[.36,.3,622,466,392],[.68,.13,523,415,349],[.84,1.05,784,622,466,311]])f.forEach((q,i)=>br(q,a,d,i?.05:.085));
+ for(const[a,f,d]of[[.36,78,.3],[.84,78,.7]])tone(f*1.25,s+a,d,'triangle',.4,f,o);for(let i=0;i<6;i++)nz(s+i*.06,.04,.05,3200,o);nz(s+.36,.09,.12,2600,o);nz(s+.84,.7,.09,6500,o);return()=>o.disconnect()}
 function shoutFx(tt,pop){
  const x=document.createElement('canvas'),q=x.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,COL=['#ff6f9c','#5fe0d4','#ffc928','#fff6dc','#8f7ad0'];x.className='fx';x.setAttribute('aria-hidden','true');tt.prepend(x);let P=[],n=0,last=0;
  const setup=()=>{const w=x.clientWidth>>1,h=x.clientHeight>>1;if(!w||!h)return 0;if(x.width!==w||x.height!==h){x.width=w;x.height=h}return 1},
@@ -1690,7 +1698,7 @@ function shoutFx(tt,pop){
    if(!calm||!n)requestAnimationFrame(go)};requestAnimationFrame(go)}
 function endRoll(){
  const mk=(q,s='')=>{const b=document.createElement('div');b.className=q;b.textContent=s;return b},A=lgNow(),N=fl-run.from+1,full=A.length===N,d=mk(''),tt=mk('tt'),by=mk('bye',tx('endM')),P=$('panel');d.id='roll';
- d.innerHTML='<div class="bdg"></div><div class="row"><span><canvas data-k="coin"></canvas><em>모은 야근수당</em><i></i></span><span><canvas data-k="key"></canvas><em>모은 '+esc(tx('item'))+'</em><i></i></span><span><canvas data-k="clock"></canvas><em>걸린 시간</em><i></i></span></div><div class="tot">'+(run.solo?'이번 층 점수':'최종 점수')+'<b></b></div>';
+ d.innerHTML='<div class="row"><span><canvas data-k="coin"></canvas><em>모은 야근수당</em><i></i></span><span><canvas data-k="key"></canvas><em>모은 '+esc(tx('item'))+'</em><i></i></span><span><canvas data-k="clock"></canvas><em>걸린 시간</em><i></i></span></div><div class="tot">'+(run.solo?'이번 층 점수':'최종 점수')+'<b></b></div><div class="bdg"></div>'; // 칭찬과 도전과제는 최종 점수 아래(사용자 의견, 2026-12-31)
  d.querySelectorAll('[data-k]').forEach(q=>icon(q,q.dataset.k));tt.setAttribute('role','heading');tt.setAttribute('aria-label',tx('endT'));
  const sum=k=>A.reduce((a,q)=>a+q[k],0),V=[...d.querySelectorAll('.row i'),d.querySelector('.tot b')],pts=total(),
   W=[q=>num(floor(sum(1)*q)),q=>floor(sum(2)*q)+'/'+A.length*3,q=>hms(floor(sum(3)*q)),q=>num(q<1?floor(pts*q/100)*100:pts)];
@@ -1698,20 +1706,20 @@ function endRoll(){
  
   ch=document.createElement('span');ch.textContent=tx('endT');
  d.querySelector('.bdg').append(...pr);tt.append(ch);$('msg').append(tt,d,by);V.forEach((q,i)=>{q.textContent=W[i](1);q.style.minWidth=q.offsetWidth+1+'px'}); // 숫자가 올라가는 동안 자리가 흔들리지 않게
- /* 순서(사용자 의견, 2026-12-30): "퇴근 성공!" → 카드 셋 → 최종 점수 → 칭찬과 딱지 → 함께 퇴근. 숫자 소리는 층 통과 카드와 같은 roll(): 카드 셋이 도미솔도·파라도파·솔시레솔을 하나씩, 최종 점수는 카드와 똑같이. 엔딩곡(내림마장조)에 맞춰 세 반음 올리고(EK), 그동안 음악을 줄인다(duck) */
- const EK=2**.25,LEN=[400,400,400,800],T0=[1350,1750,2150,2950],S=[],OFF=[],duck=v=>{if(EG&&ac){const n=ac.currentTime;EG.gain.cancelScheduledValues(n);EG.gain.setTargetAtTime(v,n,.08)}};let at=4500,k=0;
- S.push([tt,150,()=>{fanfare();shoutFx(tt,1)}]);
- [...d.querySelectorAll('.row span'),d.querySelector('.tot')].forEach((q,i)=>S.push([q,T0[i],()=>{riffle(i);if(i===0){duck(.25);OFF.push(roll(0,.1,EK,0))}if(i===3)OFF.push(roll(1,.1,EK))}]));
- pr.forEach((q,i)=>{const a=q.classList.contains('ach');S.push([q,at,()=>{duck(1.5);if(a)stampSnd(0);seq(a?i?[1245,1568,1865,2489]:[932,1175,1397,1865]:[622,784,932],.075,'square',.055)}]);at+=a?850:700});
- S.push([by,at,()=>{duck(1.5);seq([622,784,932,1245],.11,'triangle',.13)}]);
+ /* 순서(사용자 의견, 2026-12-30): "퇴근 성공!" → 카드 셋 → 최종 점수 → 칭찬과 딱지 → 함께 퇴근. 숫자 소리는 층 통과 카드와 같은 roll(): 카드마다 "탁" 찍힌 뒤 주르르르(도미솔도·파라도파·솔시레솔 하나씩, 사용자 의견, 2026-12-31), 최종 점수는 카드와 똑같이. 엔딩곡(내림마장조)에 맞춰 세 반음 올린다(EK). 음악은 줄이지 않는다: 묻히는 게 별로라는 사용자 의견(2026-12-31) */
+ const EK=2**.25,LEN=[400,400,400,800],T0=[2150,2950,3750,4650],S=[],OFF=[];let at=6200,k=0;
+ S.push([tt,150,()=>{OFF.push(fanfare());shoutFx(tt,1)}]);
+ [...d.querySelectorAll('.row span'),d.querySelector('.tot')].forEach((q,i)=>S.push([q,T0[i],()=>{stampSnd(i===3);riffle(i,.16);OFF.push(i===3?roll(1,.16,EK):roll(i,.16,EK,0,i+1))}]));
+ pr.forEach((q,i)=>{const a=q.classList.contains('ach');S.push([q,at,()=>{if(a)stampSnd(0);seq(a?i?[1245,1568,1865,2489]:[932,1175,1397,1865]:[622,784,932],.075,'square',.055)}]);at+=a?850:700});
+ S.push([by,at,()=>{seq([622,784,932,1245],.11,'triangle',.13)}]);
  const off=()=>{removeEventListener('pointerdown',tap,true);removeEventListener('keydown',tap,true)},
-  end=an=>{if(d.fin)return;d.fin=performance.now()||1;V.forEach((q,i)=>q.textContent=W[i](1));if(!tt.querySelector('.fx'))shoutFx(tt,an);S.forEach(([q])=>{if(an&&!q.classList.contains('on'))q.classList.add('an');q.classList.add('on')});d.classList.add('fin');P.classList.remove('rl');off();duck(1.5);if(k<S.length)OFF.forEach(q=>q());if(an)setTimeout(()=>{if(d.isConnected)seq([392,784,587,880],.07,'triangle',.13)},330);if(an)setTimeout(()=>{if(d.isConnected&&matchMedia('(pointer:fine)').matches)$('nm')?.focus()},50)},
+  end=an=>{if(d.fin)return;d.fin=performance.now()||1;V.forEach((q,i)=>q.textContent=W[i](1));if(!tt.querySelector('.fx'))shoutFx(tt,an);S.forEach(([q])=>{if(an&&!q.classList.contains('on'))q.classList.add('an');q.classList.add('on')});d.classList.add('fin');P.classList.remove('rl');off();if(k<S.length)OFF.forEach(q=>q());if(an)setTimeout(()=>{if(d.isConnected)seq([392,784,587,880],.07,'triangle',.13)},330);if(an)setTimeout(()=>{if(d.isConnected&&matchMedia('(pointer:fine)').matches)$('nm')?.focus()},50)},
   tap=q=>{if(q?.type==='keydown'&&q.repeat)return;if(!tt.classList.contains('on'))fanfare();end(1)};
  if(rollId===run.id||matchMedia('(prefers-reduced-motion:reduce)').matches){end(0);return}
  rollId=run.id;P.classList.add('rl');V.forEach((q,i)=>q.textContent=W[i](0));addEventListener('pointerdown',tap,true);addEventListener('keydown',tap,true);const t0=performance.now();
- const go=now=>{if(d.fin)return;if(!d.isConnected){off();duck(1.5);OFF.forEach(q=>q());return}const t=now-t0;
+ const go=now=>{if(d.fin)return;if(!d.isConnected){off();OFF.forEach(q=>q());return}const t=now-t0;
   while(k<S.length&&t>=S[k][1]){S[k][0].classList.add('on','an');S[k][2]();k++}
-  for(let i=0;i<4;i++){const q=clamp((t-T0[i]-100)/LEN[i],0,1);if(V[i].q===q)continue;V[i].q=q;V[i].textContent=W[i](q)}
+  for(let i=0;i<4;i++){const q=clamp((t-T0[i]-160)/LEN[i],0,1);if(V[i].q===q)continue;V[i].q=q;V[i].textContent=W[i](q)}
   if(k===S.length&&t>at+650){end(1);return}requestAnimationFrame(go)};requestAnimationFrame(go)}
 function show(){
  const P=$('panel'),m=mode;document.body.classList.toggle('menu',m!=='play');document.body.classList.toggle('ttl',m==='title');P.hidden=m==='play';P.className=m==='title'?pickF===1||pickF===3?'pk':pickF===2?'rk':'':'mid';$('pau').style.display=m==='play'?'':'none';$('acts').textContent='';$('who').hidden=m!=='title';if(m!=='title')demo=null;if(m==='play')return;
