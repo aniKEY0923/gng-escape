@@ -592,7 +592,7 @@ function build(n){
  L.lim=ceil((W+(L.arena?120:0))/5)*5; // 제한 시간(초). 0이 되면 죽는다(사용자 요청, 2026-12-21). 그래서 전(너비×0.5, 보스 +60)보다 넉넉히: 사람의 최고 기록이 4·6·9·10층은 한도에 닿고 12·16층은 넘었다
  L.food=m.flat().filter(k=>k==='f').length; // 점심시간에 먹을 음식 수
  const D={0:104,1:140,2:69,f3:161,f5:124,f7:97,f10:53}[n];if(D){m[8][D]='D';L.dk=D; // 드링크는 뛰어야 닿는 높이에 있고, 그 뒤에 몬스터가 조금 더 있다(6~8마리는 너무 많다는 사용자 의견으로 3~4마리, 2026-12-31). 떼는 주인공이 드링크 자리를 지날 때까지 기다린다. 드링크 없이도 지나갈 수 있게 밟을 수 있는 몬스터만 둔다
-  const N={0:3,1:4,2:3,f3:3,f5:3,f7:4,f10:4}[n],end=min(L.gate&&!L.gate.lock?L.gate.x/T-4:W,L.arena?L.arena[0]/T-3:W),Z='#><w';for(let x=D+5,i=0;i<N&&x<min(end,D+30);x++){let y=n===1?2:0;while(y<H&&m[y][x]!=='#'&&!Z.includes(m[y][x])&&!'c?H='.includes(m[y][x]))y++;if(y<8||y>11||!Z.includes(m[y][x])||[x-1,x,x+1].some(q=>'^J'.includes(m[y-1][q])))continue;e(i%3===2?'f':'j',x,y-1,D+.5);i++;x+=i%2?2:4}} // 몬스터가 모인 구간 앞의 에너지드링크. 10층은 엘리베이터 16칸 앞(196)이라 너무 늦다는 사용자 의견으로 첫 정수기 뒤로 옮김(2026-12-25)
+  const N={0:3,1:4,2:3,f3:4,f5:3,f7:4,f10:4}[n],end=min(L.gate&&!L.gate.lock?L.gate.x/T-4:W,L.arena?L.arena[0]/T-3:W),Z='#><w';for(let x=D+5,i=0;i<N&&x<min(end,D+30);x++){let y=n===1?2:0;while(y<H&&m[y][x]!=='#'&&!Z.includes(m[y][x])&&!'c?H='.includes(m[y][x]))y++;if(y<8||y>11||!Z.includes(m[y][x])||[x-1,x,x+1].some(q=>'^J'.includes(m[y-1][q])))continue;e(i%3===2?'f':'j',x,y-1,D+.5);i++;x+=i%2?2:4}} // 몬스터가 모인 구간 앞의 에너지드링크. 10층은 엘리베이터 16칸 앞(196)이라 너무 늦다는 사용자 의견으로 첫 정수기 뒤로 옮김(2026-12-25)
  return L;
 }
 
