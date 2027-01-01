@@ -200,7 +200,7 @@ body.menu #pad{display:none} /* 메뉴가 떠 있는 동안(첫 화면, 죽은 �
 #acts .hf{flex:1 1 0}#acts .dv.dv{flex:0 0 auto;padding:4px 12px}@media (max-width:359px){#acts .nw>button.hf{white-space:nowrap;font-size:15px;padding:4px}#acts .nw>button.hf small{font-size:11px}} /*좁은 폰*/
 #name{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px 12px;border-radius:6px;border:3px solid #8f7ad0;background:#24164a;box-shadow:0 4px 0 #150b28}
 #name label{flex:1 1 100%;display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#fff6dc;font-size:15px;text-align:left}#name label b{font-weight:400;font-size:18px;color:var(--sun)}#name label small{color:#a99cc8;font-size:12px;white-space:nowrap}
-#name input{flex:1 1 0;min-height:46px;padding:0 10px;border:3px solid #150b28;border-radius:4px;background:#fff6dc;color:#2b1608;font:17px Galmuri11,sans-serif;-webkit-user-select:text;user-select:text;touch-action:auto}
+#name .no{flex:1 1 100%;margin:0;color:#ffb3c7;font-size:14px;line-height:1.3;text-align:left}#name .no[hidden]{display:none}#name input{flex:1 1 0;min-height:46px;padding:0 10px;border:3px solid #150b28;border-radius:4px;background:#fff6dc;color:#2b1608;font:17px Galmuri11,sans-serif;-webkit-user-select:text;user-select:text;touch-action:auto}
 @media not all and (hover:hover) and (pointer:fine){#name input:placeholder-shown:not(:focus){background:linear-gradient(#2b1608,#2b1608) 10px 50%/2px 20px no-repeat #fff6dc;animation:caret 1.06s steps(1) infinite}}@keyframes caret{50%{background-size:0 0}} /* 빈 칸에서 깜빡이는 커서(예시 글 대신, 사용자 요청, 2026-12-26). 진짜 포커스는 폰 자판이 튀어나와 카드를 가리므로 눌렀을 때만 */
 #acts #name button{flex:none;min-height:46px;padding:4px 14px;border-radius:4px;border:3px solid #c8fff8;background:#5fe0d4;color:#1d1233}
 #log{flex:1 1 100%;margin:0;padding:6px;list-style:none;border-radius:16px;background:#1d1233e8;max-height:46vh;overflow-y:auto;touch-action:pan-y;text-align:left}
@@ -666,7 +666,7 @@ const live=()=>coins*100+Object.values(got).filter(v=>v==='S').length*1000, // �
  logPts=()=>max(total(),logMine()?.s||0),logRank=s=>{const A=logRest(),i=A.findIndex(q=>s>=q.s);return i<0?A.length:i},
  logOk=()=>!dbg&&!run.dbg&&!run.solo&&total()>0&&(NET||logRank(logPts())<10),
  cut12=t=>[...t.trim().replace(/\s+/g,' ')].slice(0,12).join('').trim(), // 이름은 12자까지: 작은 폰 랭킹에서 한 줄에 들어가는 길이(사용자 의견, 2027-01-01)
- logAdd=t=>{const e={s:logPts(),r:run.id,t:cut12(t)||'이름 없는 야근러',w:who(),a:FL[run.from].n,b:FL[fl].n,e:mode==='end'?1:0,d:Date.now()},put=(A,n)=>{A=A.filter(q=>!(q.r&&q.r===e.r));const i=A.findIndex(q=>e.s>q.s);A.splice(i<0?A.length:i,0,e);return A.slice(0,n)}; // 같은 판의 옛 줄은 이 줄로 바뀐다
+ logAdd=t=>{const e={s:logPts(),r:run.id,t:cut12(t)||'이름 없는 워커',w:who(),a:FL[run.from].n,b:FL[fl].n,e:mode==='end'?1:0,d:Date.now()},put=(A,n)=>{A=A.filter(q=>!(q.r&&q.r===e.r));const i=A.findIndex(q=>e.s>q.s);A.splice(i<0?A.length:i,0,e);return A.slice(0,n)}; // 같은 판의 옛 줄은 이 줄로 바뀐다
   save.log=put(save.log||[],10);if(net)net=put(net,100);if(NET)save.out=[...(save.out||[]).filter(q=>q.r!==e.r),e].slice(-20);store();netSync();return e.r},
  nameMsg=()=>`<b>지금 ${logRank(logPts())+1}위!</b><small>남겨주신 이름은 모두에게 보여요</small>`;
 const recLine=()=>{const b=sv().best[ix()];return '점수 '+num(score())+(dbg||!b?'':newSc?' · 최고 점수!':' (최고 '+num(b.s)+')')+'\n'+recTime()};
@@ -1700,6 +1700,7 @@ function whoRow(W=$('who')){ // 첫 화면: 키인턴과 복실이 고르기
  run.lg 층마다 [층, 야근수당, 열쇠, 프레임], run.dd 죽은 횟수, xt 다시 도전할 때 채워 받은 시간(실제로 걸린 시간을 재려고). 이 기능 전에 시작한 판은 앞 층 기록이 없어 있는 층만 더하고 그렇게 적는다 */
 const lgNow=()=>[...(run.lg||[]).filter(q=>q[0]!==FL[fl].n),[FL[fl].n,coins,Object.values(got).filter(v=>v==='S').length,frames+xt]];
 let rollId=0;
+const ddLine=n=>'야근 위기 '+n+'번'+(n<4?', 가뿐히 넘겼어요!':n<11?', 끝까지 버텼어요!':n<31?'에도 포기하지 않았어요!':', 그래도 결국 퇴근했어요!'); // 결과 화면의 죽은 횟수 줄. 놀리지 않고 칭찬으로(사용자 결정, 2027-01-01)
 const hms=f=>{const q=floor(f/60),h=floor(q/3600);return h?h+':'+String(floor(q/60)%60).padStart(2,'0')+':'+String(q%60).padStart(2,'0'):mmss(f)};
 /* 도장 찍는 소리: 부딪히는 순간의 짧은 '탁' + 빠르게 떨어지는 몸통. 전에는 낮은 소리만 길게 끌려 텁텁했다(사용자 의견, 2026-12-30) */
 /* 촤르르: 카드를 넘기는 듯한 짧은 바스락 소리를 촘촘히. 결과 카드가 열릴 때(사용자 의견, 2026-12-30) */
@@ -1725,7 +1726,7 @@ function endRoll(){
  d.querySelectorAll('[data-k]').forEach(q=>icon(q,q.dataset.k));tt.setAttribute('role','heading');tt.setAttribute('aria-label',tx('endT'));
  const sum=k=>A.reduce((a,q)=>a+q[k],0),V=[...d.querySelectorAll('.row i'),d.querySelector('.tot b')],pts=total(),
   W=[q=>num(floor(sum(1)*q)),q=>floor(sum(2)*q)+'/'+A.length*3,q=>hms(floor(sum(3)*q)),q=>num(q<1?floor(pts*q/100)*100:pts)];
- const pr=(run.solo?[['이 층만 다시 도전했어요']]:!full?[['기록이 남은 '+A.length+'개 층만 더했어요']]:[run.dd?['야근 확정 '+run.dd+'번']:['한 번도 안 죽었어요!',1],...(N===FL.length?[A.every(q=>q[2]===3)&&[tx('item')+' '+N*3+'개를 전부 모았어요!',1],run.bh===0&&['보스에게 한 번도 안 맞았어요!',1],run.dk===0&&['에너지드링크 없이 퇴근했어요!',1],sum(3)<=108e3&&['30분 안에 퇴근했어요!',1],run.fd&&['구내식당 완식!',1]]:[])]).filter(q=>q).map(([q,a])=>{const e=mk(a?'ach':'',q);if(a){const w=mk('sr','★');w.setAttribute('aria-hidden','true');e.prepend(w);e.append(mk('stk','도전과제 성공'))}return e}), // 해내기 어려운 것에는 딱지(사용자 아이디어, 2026-12-30)
+ const pr=(run.solo?[['이 층만 다시 도전했어요']]:!full?[['기록이 남은 '+A.length+'개 층만 더했어요']]:[run.dd?[ddLine(run.dd)]:['한 번도 안 죽었어요!',1],...(N===FL.length?[A.every(q=>q[2]===3)&&[tx('item')+' '+N*3+'개를 전부 모았어요!',1],run.bh===0&&['보스에게 한 번도 안 맞았어요!',1],run.dk===0&&['에너지드링크 없이 퇴근했어요!',1],sum(3)<=108e3&&['30분 안에 퇴근했어요!',1],run.fd&&['구내식당 완식!',1]]:[])]).filter(q=>q).map(([q,a])=>{const e=mk(a?'ach':'',q);if(a){const w=mk('sr','★');w.setAttribute('aria-hidden','true');e.prepend(w);e.append(mk('stk','도전과제 성공'))}return e}), // 해내기 어려운 것에는 딱지(사용자 아이디어, 2026-12-30)
  
   ch=document.createElement('span');ch.textContent=tx('endT');
  d.querySelector('.bdg').append(...pr);d.querySelector('.bdg').classList.toggle('many',pr.length>2);tt.append(ch);$('msg').append(tt,d,by);V.forEach((q,i)=>{q.textContent=W[i](1);q.style.minWidth=q.offsetWidth+1+'px'}); // 숫자가 올라가는 동안 자리가 흔들리지 않게
@@ -1818,15 +1819,31 @@ const countUp=(el,to)=>{ // 점수가 0부터 올라간다(약 0.8초, roll()). 
   if(q<1)requestAnimationFrame(go);else{el.classList.add('up')}};requestAnimationFrame(go)};
 const head=(el,w)=>{const im=art(w,'idle');if(!im){face(el,w);return}const s=im.width/24,x=el.getContext('2d'),bk=w==='bok',[X,Y,W,H]=bk?[4,2,17,16]:[3,0,18,15];el.classList.toggle('rd',bk);el.width=W*s;el.height=H*s;x.imageSmoothingEnabled=false;x.drawImage(im,X*s,Y*s,W*s,(bk?13:H)*s,0,0,W*s,(bk?13:H)*s);if(bk)CHIN.forEach((r,j)=>[...r].forEach((q,i)=>{if(CHC[q]){x.fillStyle=CHC[q];x.fillRect(i*s,(13+j)*s,s,s)}}))}; // 대기 그림(24×24)의 머리 부분만. 복실이는 얼굴이 곧 몸이라 일자로 잘려 보여서, 팔다리 없이 아래를 둥글게 마무리한다(사용자 의견, 2026-12-23)
 const CHIN=['..affbbbbbbbbffa.','...ahffffffffha..','....aaaaaaaaaa...'],CHC={a:'#261932',b:'#fc4896',f:'#c52576',h:'#952052'}; // 복실이 얼굴 아래 3줄
-const logBox=hot=>{const o=document.createElement('ol');o.id='log';o.key=logKey();const A=logList();A.forEach((q,i)=>{const l=document.createElement('li'),k=A.findIndex(z=>z.s===q.s); /* 같은 점수는 같은 순위(23, 23, 25). 우수사원 딱지와 왕관도 공동 1위 모두에게(2026-12-30) */l.className=(i===hot?'hot ':'')+(k<3?'r'+(k+1):'');l.style.setProperty('--i',min(i,9));l.innerHTML=`<b>${k+1}</b>${k?'<canvas></canvas>':'<i class="hold"><canvas></canvas></i>'}<span><i class="nm">${esc(q.t)}</i><small>${k?'':'<i class="ace">우수사원</i>'}${q.b+'층'+(q.e?' · 퇴근 성공!':'까지')}</small></span><em>${num(q.s)}</em>`;face(l.querySelector('canvas'),q.w==='bok'?'bok':'key');o.append(l)});$('acts').append(o)};
+/* 랭킹 이름 거르기(사용자 승인, 2027-01-01): 명백한 욕·성적인 말·비하·주소·전화번호만. 가벼운 푸념("미친 난이도", "죽어", "개힘들어")과 중간 수위("존나", "개같은", "ㅈㄴ": "존나귀여워"처럼 좋은 뜻으로도 쓴다)는 둔다.
+ 글자 사이 기호·숫자는 빼고, 띄어쓰기는 한 글자씩 띄운 것만 붙여서 본다("다시 발표"가 걸리지 않게). 옛 아이폰에서 오류가 나는 뒤돌아보기(?<!)는 쓰지 않는다 */
+const NONAME='이름 없는 워커',
+ BAD_OK=/아저씨|아가씨|(내|우리)\s*새끼|새끼(?=손|발|고양|강아|곰|토끼|돼지|오리|사자|호랑|펭|여우|냥)|시발(점|역|택시)|가시발/g,
+ BAD_KO=new RegExp(['(^|[^다역택혹잠즉몹드일임수])시이*[발팔벌](?![표견랄전행생차라사])','[씨쒸]이*[발팔빨벌]','씨바(?![람다구퀴닥보])','(^|[\\s아이])시바(?=$|\\s|알|거|꺼|년|놈)','쓰벌','[ㅅㅆ][발팔벌]','[시씨]ㅂ(?!ㅂ)','썅','쌍[년놈]','(^|\\s)개년(?![간계])','미친\\s*[년놈]','[병븅빙]신(?![고청])','병쉰','[병븅]ㅅ','ㅂ신',
+  '새끼','개\\s*새기','개\\s*색[기끼]','개쉐','개섹','개ㅅ','[좆좇]','[좃졷]같','좃까','조까(라|세)','ㅈ[같까]','[지찌]랄(?!라)','씹(?![어는고던을은음다힌혀히지기으었덕])',
+  '[섹쎅]스','섹쓰','포르노','야설','(^|\\s)야동(?=$|\\s|보)','(^|\\s)자위(?=$|\\s|하|중|함|행)','^\\s*([보자]지)+\\s*$','(^|\\s)[개백빽큰내니네]?[보자]지(털|빨|구멍|년|따먹|핥|쑤)','[빽백]보지','(^|\\s)개보지(?=$|\\s)','(^|\\s)성기(?=$|\\s)','딸딸이','강간(?![호판식장])','윤간','조건만남','창[녀년](?!석)',
+  '저능아','찐따','한[남녀]충','김치녀','된장녀','맘충','틀딱','급식충','[전절]라디언','개쌍도','짱[깨개]','쪽바리','쪽발이','깜둥이','똥남아','(^|\\s)일베(?!이)','느금','[엠앰엄]창(?=$|\\s|인)','[니느늬]\\s*[애에][미비](?![안련친])','[애에]미\\s*[없뒤]','니미(?=$|\\s|럴)',
+  '(^|[^혼여남각부])자살(?![아고자래던림기았짝])','뒤져(?![서본보봤봐볼])','뒤진다','뒤질래','뒈[져지진질]','디져(?![트털])','디질','ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅄ','ㅈㄹ','ㄲㅈ','ㅅㄲ','ㅗㅗ','오픈카?톡','오픈채팅','텔레그램'].join('|')),
+ BAD_EN=/f+u+c*k|fck|bitch|pussy|cunt|asshole|nigg|fagg?ot|porn|slut|whore|s+h+i+t(?!a)|(^|\s)(sex|dick|cock|rape)(?=$|\s)|tlqkf|qudtls|wlfkf|s?sibal|shibal/,
+ badName=t=>{t=String(t||'').normalize('NFC').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toLowerCase();
+  if(/https?:|www\.|[a-z0-9가-힣]\.(com|net|org|kr|gg|io|xyz|shop)(?![a-z])/.test(t)||/01[016789]\d{7,8}/.test(t.replace(/[^0-9]/g,'')))return true;
+  const join=q=>q.replace(/\s+/g,' ').trim().replace(/(^|\s)(\S(?:\s\S)+)(?=\s|$)/g,(_,a,b)=>a+b.replace(/\s/g,''));
+  const ko=q=>join(q.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ\s]/g,'')),en=join(t.replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/3/g,'e').replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/[^a-z\s]/g,''));
+  return BAD_EN.test(en)||t.replace(BAD_OK,'\n').split('\n').some(q=>BAD_KO.test(ko(q)))},
+ showName=t=>!t||t==='이름 없는 야근러'||badName(t)?NONAME:t;
+const logBox=hot=>{const o=document.createElement('ol');o.id='log';o.key=logKey();const A=logList();A.forEach((q,i)=>{const l=document.createElement('li'),k=A.findIndex(z=>z.s===q.s); /* 같은 점수는 같은 순위(23, 23, 25). 우수사원 딱지와 왕관도 공동 1위 모두에게(2026-12-30) */l.className=(i===hot?'hot ':'')+(k<3?'r'+(k+1):'');l.style.setProperty('--i',min(i,9));l.innerHTML=`<b>${k+1}</b>${k?'<canvas></canvas>':'<i class="hold"><canvas></canvas></i>'}<span><i class="nm">${esc(showName(q.t))}</i><small>${k?'':'<i class="ace">우수사원</i>'}${q.b+'층'+(q.e?' · 퇴근 성공!':'까지')}</small></span><em>${num(q.s)}</em>`;face(l.querySelector('canvas'),q.w==='bok'?'bok':'key');o.append(l)});$('acts').append(o)};
 const logKey=()=>JSON.stringify(logList().map(q=>[q.r,q.s,q.t,q.w,q.b,q.e])),
  logNew=()=>{ // 새 목록이 도착했을 때: 통째로 다시 그리면 등장 효과가 처음부터 반복돼 껌벅인다(사용자 제보, 2026-12-28). 이미 목록이 떠 있으면 바뀐 때만 효과 없이 갈아 끼운다
   const o=$('log');if(!o||mode==='title'&&$('msg').textContent){show();return}if(o.key===logKey())return;
   const y=o.scrollTop;logBox(mode==='title'?-1:logList().findIndex(q=>q.r===said));const n=$('acts').lastElementChild;n.classList.add('q');o.replaceWith(n);n.scrollTop=y};
 const nameBox=()=>{ // 10위 안이면 한마디를 남긴다
  if(said||!logOk()){if(said)logBox(logList().findIndex(q=>q.r===said));return}
- const f=document.createElement('form');f.id='name';f.innerHTML=`<label for="nm">${nameMsg()}</label><input id="nm" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder=" "><button>남기기</button>`;
- const i=f.querySelector('input');i.value=cut12(save.say||'');i.onfocus=()=>i.select();f.onsubmit=e=>{e.preventDefault();save.say=cut12(i.value);said=logAdd(i.value);if(mode==='over'){save.run=null;store()}i.blur();show()};i.onkeydown=e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()};$('acts').append(f);if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!$('panel').classList.contains('rl'))i.focus()}; // PC에서는 바로 쓸 수 있게 진짜 커서를 넣는다(깜빡이는데 입력이 안 된다는 사용자 제보, 2026-12-30). 폰은 자판이 카드를 가려서 눌렀을 때만
+ const f=document.createElement('form');f.id='name';f.innerHTML=`<label for="nm">${nameMsg()}</label><input id="nm" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder=" "><button>남기기</button><p class="no" role="alert" hidden>이 이름은 쓸 수 없어요. 다른 이름을 적어 주세요.</p>`;
+ const i=f.querySelector('input');i.value=badName(save.say)?'':cut12(save.say||'');const no=f.querySelector('.no');i.oninput=()=>{no.hidden=true};i.onfocus=()=>i.select();f.onsubmit=e=>{e.preventDefault();if(badName(cut12(i.value))){no.hidden=false;i.focus();i.select();return}save.say=cut12(i.value);said=logAdd(i.value);if(mode==='over'){save.run=null;store()}i.blur();show()};i.onkeydown=e=>{if(e.repeat&&e.key==='Enter')e.preventDefault()};$('acts').append(f);if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!$('panel').classList.contains('rl'))i.focus()}; // PC에서는 바로 쓸 수 있게 진짜 커서를 넣는다(깜빡이는데 입력이 안 된다는 사용자 제보, 2026-12-30). 폰은 자판이 카드를 가려서 눌렀을 때만
 const pause=()=>{if(mode==='play'&&!endT&&!clearT){mode='pause';show()}};
 $('pau').onclick=pause;
 const sndIcon=()=>{$('wave').style.display=save.mute?'none':'';$('slash').style.display=save.mute?'':'none'}; // 무음이면 스피커에 빗금(사용자 요청, 2026-12-22)
