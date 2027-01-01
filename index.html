@@ -853,7 +853,7 @@ const yaN=(S,B)=>ceil(40*(S.hp-B.hp+1)/S.hp); // 북대표 스크린의 야근 �
 const rush=()=>{const B=boss;if(!B||B.st==='die')return;const[a,b]=L.arena;B.ov=140;bsay(B,CUPR,110);sweep(a+24,b,44,34,3,1);sweep(a+46,b,44,34,3,-1,44)};
 /* 보스 체력이 1칸 줄어든 뒤: 0이면 쓰러지고(1을 돌려줌), 아니면 정해진 체력에서 아이템을 준다. 머리를 밟았을 때와 서류탑에 깔렸을 때 함께 쓴다 */
 function bossLow(B,S,a,b,G){
- if(B.hp<=0){if(princess)rec();B.st='die';B.sn=0;bolts=[];waves=[];shots=[];tasks=[];piles=[];for(const q of orgs)orgSet(q,'#');orgs=[];L.en=[];p.inv=999;return 1}if(S.ph)tasks=[];if(S.hp>4&&B.hp===4&&!S.ph&&!S.pile)items.push({k:'coffee',x:dropX(a,b),y:3*T,w:20,h:20,vx:0,vy:0});if(B.hp===2&&!S.ph)items.push({k:S.org?'coffee':'ramen'/* 북본부장은 커피만(사용자 의견, 2026-12-31) */,x:dropX(a,b),y:3*T,w:20,h:20,vx:0,vy:0});if(S.org&&B.hp<3)B.wk=3-B.hp/* 다음에 없앤 부서에서 튀어나올 업무 수: 체력 2에서 하나, 1에서 둘 */
+ if(B.hp<=0){if(princess)rec();B.st='die';B.sn=0;bolts=[];waves=[];shots=[];tasks=[];piles=[];for(const q of orgs)orgSet(q,'#');orgs=[];L.en=[];p.inv=999;return 1}if(S.ph)tasks=[];if(S.hp>4&&B.hp===4&&!S.ph&&!S.pile)items.push({k:'coffee',x:dropX(a,b),y:3*T,w:20,h:20,vx:0,vy:0});if(B.hp===2&&!S.ph)items.push({k:S.org?'coffee':'ramen'/* 북본부장은 커피만(사용자 의견, 2026-12-31) */,x:dropX(a,b),y:3*T,w:20,h:20,vx:0,vy:0});if(S.org&&B.hp===2)B.wk=2/* 다음에 없앤 부서에서 업무 둘이 함께 튀어나온다. 체력 1에서 나오면 곧 끝나 버려 영향이 없다는 사용자 의견(2027-01-01) */
  return 0}
 function bossStep(){
  const[a,b]=L.arena,G=11*T,S=bs(),sr=S.ai==='senior';
@@ -924,8 +924,8 @@ function seniorAI(B,S,a,b,G,fast){
 /* 조직개편(북본부장): 바닥을 다섯 부서로 나누고 주인공이 선 부서를 없앤다. 부서 사이 한 칸은 늘 남는다 */
 const ORG=[[0,2],[4,6],[8,10],[12,14],[16,18]],orgSet=(q,k)=>{for(let x=q.x0;x<=q.x1;x++)for(let y=11;y<H;y++)L.m[y][x]=k};
 /* 없어진 부서의 업무(서류 몬스터)가 공석에서 튀어나와 옆에 남은 바닥에 내려선다. 전에는 체력 1에서 허공에 뜬금없이 떨어졌다(사용자 의견과 대사, 2027-01-01). 나오기 전에 서류가 흩날려 자리를 알린다 */
-function orgWork(q){const X=(q.x0+q.x1+1)*T/2,G=11*T;if(q.n%7===0)puff(X+random()*40-20,G+14,3,'#fff6dc',3,6);if(q.n<50)return;q.wk--;q.n=12;
- const d=q.i===0?1:q.i===4?-1:p.x+9<X?1:-1,x=d>0?q.x1+1:q.x0-1;L.en.push({k:'j',x:X-12,y:G+36,w:24,h:24,vx:(x*T+4-X+12)/46,vy:-11,s:0,dead:0,jp:1});sfx.open();puff(X,G+6,12,'#fff6dc',5,5)}
+function orgWork(q){const X=(q.x0+q.x1+1)*T/2,G=11*T;if(q.n%7===0)puff(X+random()*40-20,G+14,3,'#fff6dc',3,6);if(q.n<50)return;q.wk--;const mid=q.i>0&&q.i<4;q.n=mid&&q.wk?50:26;
+ const d=q.i===0?1:q.i===4?-1:(p.x+9<X?1:-1)*(q.wk%2?1:-1),/* 가운데 부서면 양옆으로 하나씩, 끝 부서면 한쪽으로 차례로 */x=d>0?q.x1+1:q.x0-1;L.en.push({k:'j',x:X-12,y:G+36,w:24,h:24,vx:(x*T+4-X+12)/46,vy:-11,s:0,dead:0,jp:1});sfx.open();puff(X,G+6,12,'#fff6dc',5,5)}
 function orgStep(){for(let i=orgs.length;i--;){const q=orgs[i];
   if(q.st===0){if(++q.n%8===0)shake=max(shake,2);if(q.n>=72){q.st=1;q.n=0;if(boss?.wk){q.wk=boss.wk;boss.wk=0;bsay(boss,'없어진 부서 업무는 자네가 해결하게!',130)}orgSet(q,'.');sfx.slam();for(let x=q.x0;x<=q.x1;x++)puff(x*T+16,11*T+10,5,'#c3d3ea',3,4)}continue}
   for(const o of items)if(o.y>5*T&&o.x+o.w>q.x0*T-4&&o.x<(q.x1+1)*T+4){o.x+=(q.i===0?1:q.i===4?-1:o.x+o.w/2<(q.x0+q.x1+1)*T/2?-1:1)*2.4;if(o.y>11*T-o.h){o.y=11*T-o.h;o.vy=0}} // 공석 위의 커피·컵라면은 옆에 남은 바닥으로 비껴간다(바닥 속에 갇혀 못 먹는다는 사용자 제보, 2026-12-29)
@@ -1479,7 +1479,7 @@ function scene(){
  for(const q of shots){c.save();c.translate(q.x,q.y);if(q.box){rr(-11,-11,22,22,1,'#1d1233');rr(-9,-9,18,18,0,'#d9a869');rr(-2,-9,4,18,0,'#fff0c8');rr(3,2,4,4,0,'#e8483f');c.restore();continue}c.rotate(q.n*.12);rr(-8,-10,17,21,0,'#e8483f');rr(-7,-9,15,19,0,'#fff');for(let i=0;i<3;i++)rr(-5,-6+i*4,10,1.8,0,'#8a93a8');c.restore()}
  if(!one('urgent'))for(const w of waves){po('#ffc928',w.x-12,w.y,w.x-6,w.y-14,w.x,w.y-7,w.x+3,w.y-22,w.x+12,w.y);po('#fff6dc',w.x-5,w.y,w.x+2,w.y-12,w.x+6,w.y)} // 긴급 업무 그림이 없을 때만 옛 충격파
  if(boss){if(boss.st==='aim'||boss.st==='slam'){c.globalAlpha=.35;dotEl(boss.x+56,11*T,50,7,'#150b28');c.globalAlpha=1}king(boss.x+56,boss.y+76,boss,t);if(boss.pb)heapDraw(boss)}
- for(const q of orgs)orgDraw(q);for(const q of piles)pileDraw(q);for(const q of tasks)taskDraw(q);if(boss){bossTalk(boss);bossEdge(boss)}
+ for(const q of orgs)orgDraw(q);for(const q of piles)pileDraw(q);for(const q of tasks)taskDraw(q);if(boss){bossTalk(boss);bossEdge(boss);lureTip()}
  if(p.pow>0&&!(p.pow<60&&p.pow%8<4)){ // 무적: 캐릭터 뒤로 일렁이는 불꽃
   const fx=p.x+9,fy=p.y+p.h+2,fire=(x,h,w,col)=>po(col,x-w,fy,x-w*.7,fy-h*.45,x,fy-h,x+w*.7,fy-h*.45,x+w,fy);
   c.globalAlpha=.3;ci(fx,fy-22,34,'#ff8a2a');c.globalAlpha=1;
@@ -1544,6 +1544,12 @@ function taskDraw(q){ // 북대리가 떠넘긴 일감
  const w=q.st===1&&q.n>220?sin(q.n*1.4)*2:0;if(q.st===1&&q.n<220){const y=q.y-30+sin(t*.2)*3;dots(DOWN,ev(q.x)-10,ev(y)-8,{K:'#1d1233',Y:'#ffe14a'})} // 밟으라는 화살표
  c.save();c.translate(q.x+w,q.y+12);if(q.st!==1){c.translate(0,-12);c.rotate(q.n*(q.st?.35:.06)*(q.vx<0?-1:1));c.translate(0,12)}
  const im=one('foe_task');if(im)blit(im,'foe',0,0,32);else{rr(-14,-24,28,24,2,'#1d1233');rr(-12,-22,24,20,0,'#b98a52');rr(-8,-20,16,14,0,'#ffe14a');rr(-5,-16,10,2,0,'#8a6a1a');rr(-5,-12,7,2,0,'#8a6a1a')}c.restore()}
+/* 북부장이 덮칠 때 할 일을 주인공 머리 위 말풍선으로 알려 준다. 뒤쪽 스크린에 쓰면 배경처럼 보여 눈에 안 띈다는 사용자 의견(2027-01-01) */
+const lureOn=()=>boss&&bs().pile&&(boss.st==='aim'||boss.st==='slam')&&piles.some(q=>q.st===1);
+function lureTip(){if(!lureOn())return;const run0=boss.st==='slam',s=run0?'지금 도망쳐요!':'서류더미 옆에 서서 기다려요!',bg='#ffe14a';c.font='22px Galmuri11,sans-serif';
+ const w=ev(c.measureText(s).width+24),px=p.x+9,X=ev(clamp(px,cam+w/2+6,max(cam+w/2+6,cam+vw-w/2-6))),y=ev(11*T-PH-50+(run0?0:abs(sin(t*.12))*-4)),k=ev(clamp(px,X-w/2+16,X+w/2-16)),L0=X-w/2;
+ rr(L0-4,y-2,w+8,38,0,'#1d1233');rr(L0-2,y-4,w+4,42,0,'#1d1233');for(let i=0;i<5;i++)rr(k-12+i*2,y+38+i*2,24-i*4,2,0,'#1d1233');
+ rr(L0-2,y,w+4,34,0,bg);rr(L0,y-2,w,38,0,bg);for(let i=0;i<4;i++)rr(k-8+i*2,y+36+i*2,16-i*4,2,0,bg);label(s,X,y+26,22,run0?'#d01f30':'#3b1d05','center')}
 function bossTalk(B){ // 북대리 말풍선과 질주 예고
  if(bi().ai==='senior'&&B.st==='aim'){const[a,b]=L.arena,G=11*T;c.globalAlpha=.55;rr(a,G-5,b-a,5,0,'#ffc928');c.globalAlpha=1;for(let i=0;i<9;i++){const x=B.x+56+B.d*(90+i*62+floor(t/5)%4*6);if(x<a+20||x>b-20)continue;for(let j=0,X=ev(x)-B.d*10;j<14;j++){const m=min(j,13-j),o=Math.round((m+1)*11/7)*2,q=Math.round(m*11/7)*2-2,y=G-34+j*2;c.fillStyle='#1d1233';c.fillRect(B.d>0?X:X-o,y,o,2);if(q>0){c.fillStyle='#ffc928';c.fillRect(B.d>0?X+2:X-2-q,y,q,2)}}/* 도트로 쌓은 화살표 */}}
  if(!(B.sn>0))return;c.font='15px Galmuri11,sans-serif';const w=c.measureText(B.say).width+20,X=clamp(B.x+56,cam+w/2+6,max(cam+w/2+6,cam+vw-w/2-6)),y=B.y-34;
@@ -1569,7 +1575,7 @@ function slides(){const[a,b]=L.arena,m=(a+b)/2,B=boss,st=B?.st,w=st==='die'||!B&
  if(x>cam+vw||x+w<cam)return;c.globalAlpha=.1;po('#ffffff',m-5,20,m+5,20,x+w,y,x,y);c.globalAlpha=1;rr(m-16,8,32,14,3,'#3a3548');ci(m,22,4,'#e6fbff');
  rr(x-10,y-12,w+20,12,3,'#3a3548');rr(x-5,y-2,w+10,h+7,0,'#1d1a28');const bg=al?(t%16<8?'#e8303f':'#c01f30'):st==='stun'?'#2f9d8a':st==='hit'?'#3a3f5c':'#f4f1e6';rr(x,y,w,h,0,bg);ln('#3a3548',2,m,y+h+5,m,y+h+16);ci(m,y+h+18,3,'#c9933f');
  if(al&&S.ph&&B.n<0&&!(B.ov>0)){rr(x,y,w,h,0,'#2f9d8a');lt(cupD(B)?'에너지드링크 타임':'커피 타임',m,y+73,cupD(B)?33:44,'#fff6dc')/* 아래쪽은 북대표 말풍선 자리 */}else // 안 맞고 피해서 커피를 받는 동안
- if(al){const T1=sr?'지나갈게~':S.slt||'긴급 업무!',dk=B.ov>0||S.dk&&items.some(q=>q.k==='drink'),pi=S.pile&&piles.some(q=>q.st===1),pa=pi&&st==='aim';lt(T1,m,y+(dk||pa?60:84),T1.length>7?33:44,'#fff6dc');if(dk){lt('에너지드링크를 마시고',m,y+98,22,'#ffd0c8');lt('돌파해보세요!',m,y+128,22,'#ffd0c8')}else if(pa){lt('서류더미 옆에 서서',m,y+98,22,'#ffd0c8');lt('기다려요!',m,y+128,22,'#ffd0c8')}else{lt(sr?'점프하여 뛰어넘으세요!':pi?'지금 도망쳐요!':'피하세요',m,y+118,pi?33:22,'#ffd0c8')}/* 유인하라는 말만으로는 뭘 할지 모르겠다는 사용자 의견(2027-01-01) */} // 드링크 안내는 바닥에 드링크가 남아 있을 때와 마신 직후
+ if(al){const T1=sr?'지나갈게~':S.slt||'긴급 업무!',dk=B.ov>0||S.dk&&items.some(q=>q.k==='drink');lt(T1,m,y+(dk?60:84),T1.length>7?33:44,'#fff6dc');if(dk){lt('에너지드링크를 마시고',m,y+98,22,'#ffd0c8');lt('돌파해보세요!',m,y+128,22,'#ffd0c8')}else if(!lureOn())lt(sr?'점프하여 뛰어넘으세요!':'피하세요',m,y+118,22,'#ffd0c8')} // 드링크 안내는 바닥에 드링크가 남아 있을 때와 마신 직후
  else if(st==='stun'){lt(S.stt||'질문 시간',m,y+62,44,'#fff6dc');lt('지금 머리를 밟아요!',m,y+94,22,'#d8fff4');const q=sin(t*.2)*3;po('#ffe14a',m-14,y+108+q,m+14,y+108+q,m,y+128+q)}
  else if(st==='die'||!B&&beat){const r=FL.length-1-fl;S.win.forEach((q,i)=>lt(q,m,y+44+i*30,22,i?'#1f8274':'#3b1d3a'));rr(x+24,y+90,w-48,2,0,'#c9b98f');for(const q of[-1,1])lt(r?`퇴근까지 ${r}층`:'이제 퇴근하자!',m+q,y+127,33,'#2f9d8a')} // 보스마다 다른 승리 문구(사용자 아이디어, 2026-12-28)
   else if(st==='hit'){lt(S.no||'실적 하락!',m,y+40,33,'#ff9aa5');if(S.org){for(let i=0;i<5;i++){const X=x+44+i*48,Y=y+112-(i%2?0:abs(sin(t*.16+i))*4);ci(X,Y,7,'#5fb0c9');rr(X-12,Y+9,24,30-(Y-y-112),4,'#5fb0c9');if(i%2===0){rr(X-1,Y-28,3,30,0,'#c9933f');rr(X-30,Y-58,60,34,0,'#fff6dc');lt('반대',X,Y-31,22,'#e8303f')}}rr(x,y+h,w,4,0,'#1d1a28');return}/* 북본부장: 직원들이 반대 팻말을 든다(하향 그래프는 안 어울린다는 사용자 의견, 2026-12-31) */if(S.hold){for(let i=0;i<3;i++)rr(x+62+i*56,y+132-(30+i*16),42,30+i*16,0,'#59607f');rr(x+48,y+132,w-96,2,0,'#7d84a3');c.save();c.translate(m,y+94);c.rotate(-.16);rr(-52,-25,104,50,0,'#3a3f5c');c.strokeStyle='#ff5a6f';c.lineWidth=4;c.strokeRect(-50,-23,100,46);lt('보류',0,14,44,'#ff5a6f');c.restore();return}ln('#ff5a6f',6,x+36,y+60,x+96,y+74,x+130,y+68,x+190,y+116,x+240,y+128);po('#ff5a6f',x+230,y+134,x+252,y+132,x+244,y+114)}
