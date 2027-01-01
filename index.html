@@ -658,7 +658,7 @@ const NET=DEV?sessionStorage.getItem('net')||'':'https://gngcompany-ff4d7-defaul
 async function netSync(sl){if(!NET)return; // 못 보낸 기록을 보내고 목록을 새로 받는다
  if(Date.now()-netT<(sl&&net?6e5:15000)&&!save.out?.length)return;/* sl: 죽었을 때는 10분에 한 번만 받는다. 무료 서버의 내려받기 한도를 아끼려고(사용자 결정, 2027-01-01). 이름 남기기·퇴근 랭킹·엔딩은 바로 받는다 */netT=Date.now();
  if(save.out)save.out=save.out.filter(q=>!q.h); // 없앤 특근 모드의 기록은 보내지 않는다
- try{while(save.out?.length){const{s,t,w,a,b,e,r}=save.out[0],q=await fetch(NET+'/log.json',{method:'POST',body:JSON.stringify({s,t,w,a,b,e,r,d:{'.sv':'timestamp'}})});if(q.status>=500)throw 0;save.out.shift();store()}
+ try{while(save.out?.length){const{s,t,w,a,b,e,r}=save.out[0],q=await fetch(NET+'/log.json',{method:'POST',body:JSON.stringify({s,t,w,a,b,e,r,d:{'.sv':'timestamp'}})});if(!q.ok&&q.status!==400&&q.status!==401)throw 0;/* 규칙에 어긋난 기록(400·401)만 버리고, 한도 초과·점검 같은 다른 오류면 이 기기에 두었다가 다음에 다시 보낸다 */save.out.shift();store()}
   const q=await Promise.race([fetch(NET+'/log.json?orderBy=%22s%22&limitToLast=250'),new Promise((_,no)=>setTimeout(no,8000))]);if(!q.ok)throw 0;const M=new Map();
   for(const[k,v]of Object.entries(await q.json()||{})){const e={s:+v.s||0,t:String(v.t||'').slice(0,40),w:v.w==='bok'?'bok':'key',a:+v.a||1,b:+v.b||1,e:v.e?1:0,r:+v.r||0,d:+v.d||0},id=e.r||k,o=M.get(id);if(e.s>0&&!v.h&&(!o||e.d>o.d||e.d===o.d&&e.s>o.s))M.set(id,e)} // 판(r)마다 가장 나중 줄 하나. r이 없는 옛 줄은 따로
   net=[...M.values()].sort((a,b)=>b.s-a.s||a.d-b.d).slice(0,100);netOff=0}catch(_){netOff=1}
@@ -1912,7 +1912,7 @@ const ro=new ResizeObserver(()=>{size();draw()});
 size();ro.observe($('view'));audio(); // 소리 자동 재생을 허용한 브라우저에서는 바로 시작
 const start=d=>{if(d&&d.stage!=null&&d.on){load(d.stage);coins=d.coins|0;cpI=d.cp;got=d.got||{};load(fl,1);mode='pause'}show();requestAnimationFrame(n=>{last=n;loop(n)});
  const fresh=()=>{if(mode==='title'&&$('art').hidden)show()}; // 그림이 늦게 도착하면 첫 화면의 캐릭터 고르기 칸을 다시 그린다
- Promise.all(ART_FILES.map(id=>new Promise(ok=>{const im=new Image();im.onload=()=>{ART[id]=im;ok()};im.onerror=ok;im.src=artSrc(id)}))).then(()=>{artOn=1;fresh()});setTimeout(()=>{if(!artOn){artOn=1;fresh()}},12000);
+ Promise.all(ART_FILES.map(id=>new Promise(ok=>{const im=new Image();im.onload=()=>{ART[id]=im;ok()};im.onerror=ok;im.src=artSrc(id)}))).then(()=>{artOn=1;fresh()});setTimeout(()=>{if(!artOn){artOn=1;fresh()}},12000);if(save.out?.length)netSync();/* 못 보낸 기록이 있으면 게임을 열 때 다시 보낸다 */
  idb('readonly',o=>o.getAllKeys()).then(async ks=>{for(const k of ks)await setImg(k,await idb('readonly',o=>o.get(k))).catch(()=>{});if(ks.length)fresh()}).catch(()=>{})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({on:mode==='play'||mode==='pause'||mode==='over',stage:fl,coins,cp:cpI,got}));
 hot?.ready?hot.ready(start):start(hot?.data);
