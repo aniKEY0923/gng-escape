@@ -829,7 +829,7 @@ function step(){
  if(L.gate&&!L.gate.lock&&p.x>L.gate.x+6&&(p.g||p.x>=L.gate.x+39)){p.x=min(p.x,L.gate.x+39);p.open=0;/* 공중에서도 문 가운데를 넘지 않고 그 자리에서 내려온다(넘어갔다가 끌려온다는 사용자 의견, 2026-12-28) */clearT=1;sfx.win();const n=Object.values(got).filter(v=>v==='S').length;const V=sv();if(!run.dev)V.suns[ix()]=max(V.suns[ix()]||0,n);said=0;if(!run.dev&&!run.solo){V.top=max(reach(),FL[min(fl+1,FL.length-1)].n);V.open=FL[min(fl+1,FL.length-1)].n;save.run={lg:lgNow(),dd:run.dd||0,bh:run.bh,dk:run.dk,fd:run.fd,w:who(),s:run.s+score(),from:run.from,id:run.id,n:V.open>FL[fl].n?FL[min(fl+1,FL.length-1)].n:0,dbg:run.dbg||dbg}}store();rec()}
  follow();
 }
-function follow(){{const q=zcT();if(zL===L&&q!==ZC){ZC+=clamp(q-ZC,-.8,.8);size()}if(ZC){zs+=(clamp((200-p.y)*.5,0,ZC)-zs)*.1;zsSet()}}
+function follow(){{const q=zcT();if(zL===L&&q!==ZC){ZC+=clamp(q-ZC,-.8,.8);size()}if(ZC)zsStep()}
  if(L.fnd&&!endT&&p.x>cam+30&&p.x<cam+vw-48){L.fnd=0;pops.push({me:1,x:p.x+9,y:p.y-14,s:'찾았다!',a:100})} // 찾은 쪽(주인공) 머리 위에(사용자 의견, 2026-12-30). 폰 세로에서는 갇힌 친구를 비추던 화면이 주인공에게 돌아온 뒤에 뜬다
  if(L.op&&L.op<125){const q=++L.op; // 보스를 이기면 오른쪽 벽이 셔터처럼 올라가고, 화면이 잠깐 엘리베이터 쪽을 비춘다
   if(q>=24&&q<(stage===1?60:68)&&(q-24)%4===0){const y=10-(q-24)/4;L.m[y][L.wall]='.';puff(L.wall*T+16,y*T+16,5,'#c9ced9',2,3);sfx.box();shake=max(shake,3)}
@@ -1042,7 +1042,9 @@ let vw=400,vh=448,sc=1,hr=286,sl=0,sr=0; /* sl, sr: 아이폰 가로에서 양�
 /* 가로 폰은 조작 버튼이 화면 위에 떠서 캐릭터 발과 몬스터를 가렸다(사용자 제보, 아이폰, 2026-12-29). 버튼이 바닥 윗면 아래에만 오게 모자란 만큼(padUp) 바닥을 더 보여 주며 장면을 올린다. PADH: 버튼 높이 84 + 아래 여백 10 + 틈 2 */
 const PADH=96,PADM=matchMedia('(orientation:landscape) and (max-height:560px) and (hover:none),(orientation:landscape) and (max-height:560px) and (pointer:coarse)');let padUp=0,padB=0,ZC=0,zs=0;const ZCUT=32; /* 가로 폰은 캐릭터가 작아 보인다는 사용자 의견(2027-01-01)으로 빈 천장 한 칸(ZCUT)을 잘라 약 10% 크게 보여 준다. 높이 올라가면 화면이 그만큼 따라 올라가(zs) 높은 상자와 열쇠도 잘리지 않는다 */
 let zL=0;const zcT=()=>PADM.matches&&mode!=='title'&&!boss&&!beat?ZCUT:0; // 보스전부터는 원래 크기로 물러난다(체력 막대가 보스 얼굴을 가린다)
-const zsSet=()=>{if(!ZC)zs=0;padUp=padB-Math.round(zs/2)*2};
+/* 세로 카메라: 점프마다 따라가면 떨리고 멀미가 난다(사용자 의견, 2027-01-01). 높은 발판(5칸째 위)에 올라섰거나 화면 위로 나갈 만큼 떠올랐을 때만 한 번 올라가고, 낮은 바닥에 0.4초 넘게 있어야 내려온다 */
+let zu=0,zk=0,zn=0;function zsStep(){const fy=p.y+p.h;if(p.g&&fy<=5*T+2||p.y<ZCUT+16)zu=1,zn=0;else if(zu&&p.g&&fy>=7*T){if(++zn>24)zu=0}else zn=0;zk=clamp(zk+(zu?1:-1)/40,0,1);zs=ZC*zk*zk*(3-2*zk);zsSet()}
+const zsSet=()=>{if(!ZC)zs=zu=zk=zn=0;padUp=padB-Math.round(zs/2)*2};
 function size(){const b=cv.getBoundingClientRect(),d=min(2,devicePixelRatio||1);if(!b.width||!b.height)return;const W=floor(b.width*d),Q=floor(b.height*d);if(cv.width!==W||cv.height!==Q){cv.width=W;cv.height=Q}const as=b.width/b.height;padB=PADM.matches?Math.ceil(clamp(((448-ZC)*PADH-96*b.height)/max(80,b.height-PADH),0,96)/2)*2:0;zsSet();vw=max(384,(448-ZC+padB)*as);{const m=PADM.matches?1400:1060;if(vw>m)vw=m}vh=vw/as;sc=cv.width/vw;{const q=getComputedStyle($('panel')),z=vw/b.width;sl=(parseFloat(q.borderLeftWidth)||0)*z;sr=(parseFloat(q.borderRightWidth)||0)*z}hr=vw-116*vw/b.width-sr}
 const el=(x,y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill()},
  ci=(x,y,r,f)=>el(x,y,r,r,f),
@@ -1415,7 +1417,7 @@ function cage(q){const open=q.free&&endT,D=desk();if(D){if(!open)deskDraw(D,q.x,
 const heroC=document.createElement('canvas').getContext('2d');heroC.canvas.width=heroC.canvas.height=128;
 function heroTop(x,y,fn){fn();if(c!==low)return;const m=c.getTransform(),X=Math.round(m.a*x+m.e)-64,Y=Math.round(m.d*y+m.f)-96;c=heroC;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,128,128);c.setTransform(m.a,0,0,m.d,m.e-X,m.f-Y);fn();c=low;
  late.push([m,1,()=>{const k=sc*PX;heroC.setTransform(1,0,0,1,0,0);heroC.globalAlpha=1;heroC.globalCompositeOperation='source-in';heroC.drawImage(low.canvas,-X,-Y);c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.drawImage(heroC.canvas,X*k,Y*k,128*k,128*k)}])}
-function draw(){if(mode==='title'||!PADM.matches||zL!==L){const q=zcT();zL=L;if(q!==ZC){ZC=q;size()}}
+function draw(){if(mode==='title'||!PADM.matches||zL!==L){const q=zcT();if(zL!==L)zu=zk=zs=zn=0;zL=L;if(q!==ZC){ZC=q;size()}else zsSet()}
  if(!dot()){c=screen;c.setTransform(sc,0,0,sc,0,0);scene();return}
  const w=Math.ceil(vw/PX),h=Math.ceil(vh/PX),q=low.canvas;if(q.width!==w||q.height!==h){q.width=w;q.height=h}
  c=low;late=[];c.setTransform(1/PX,0,0,1/PX,0,0);scene();c=screen;
