@@ -636,7 +636,7 @@ const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 /* 도전과제용 횟수: bh 보스전에서 다친 횟수, dk 마신 드링크. 죽은 횟수(dd)처럼 층을 다시 해도 줄지 않고 바로 저장한다. null이면 세기 전에 시작한 판이라 주지 않는다 */
 const tally=k=>{if(run[k]==null)return;run[k]++;if(save.run&&save.run.id===run.id){save.run[k]=run[k];store()}},bossHit=()=>{if(boss&&boss.hp>0)tally('bh')};
 function hurt(){if(p.inv>0||p.pow>0||clearT||endT)return;bossHit();if(boss)boss.dr=0;hearts--;p.inv=100;p.vy=-6;p.vx=-p.f*4;shake=8;sfx.hurt();puff(p.x+9,p.y+14,8,'#ffc928');if(hearts<=0)over()}
-function over(tu){if(mode==='over')return;run.dd=(run.dd||0)+1;if(save.run&&save.run.id===run.id){save.run.dd=run.dd;store()}hearts=0;bye=0;tOut=tu?1:0;netSync();mode='over';show()}
+function over(tu){if(mode==='over')return;run.dd=(run.dd||0)+1;if(save.run&&save.run.id===run.id){save.run.dd=run.dd;store()}hearts=0;bye=0;tOut=tu?1:0;netSync(1);mode='over';show()}
 function timeUp(){if(clearT||endT)return;shake=10;sfx.hurt();puff(p.x+9,p.y+14,10,'#ff8a7f');pop(p.x+9,p.y-12,'퇴근 시간 끝!');over(1)} // 제한 시간이 다 되면 죽는다(사용자 요청, 2026-12-21)
 const retry=()=>{hearts=3;said=0;const f=min(frames,(L.lim-90)*60),q=f<frames;if(q){tf=1;xt+=frames-f}load(fl,1);frames=f;play(fl,1);if(q)pops.push({x:max(p.x+9,cam+140),y:p.y-40,s:'90초 충전! 시간 보너스는 없어요',a:150})},prize=(e,n)=>{if(mob.has(e.i))return;mob.add(e.i);coins+=n;fill(n);pop(e.x+12,e.y-(n>2?8:0),n>2?'한 입만! +'+n:'+'+n)}; // 다시 도전: 시간은 되돌리지 않고(모은 하트·열쇠는 남으니 되돌리면 일부러 죽어 시간 보너스를 다시 받을 수 있다), 90초보다 적게 남았으면 90초로 채운다(30초로는 12·16·20층 보스를 이길 수 없어서 2026-12-26에 늘림)
 const drink=(x,y,n=300)=>{tally('dk');p.pow=n;sfx.pow();puff(x,y+16,14,'#ffd23a',4,4);pop(x,y,'카페인 풀충전!')};
@@ -655,8 +655,8 @@ function rec(){newRec=newSc=0;if(dbg)return;const A=sv().best,k=ix(),b=A[k],s=sc
  기록부: 한마디를 모두가 같이 본다(사용자 요청, 2026-12-20). NET은 Firebase 실시간 데이터베이스 주소. 점검용(?preview)은 기록이 섞이지 않게 꺼 두고, 꺼져 있거나 연결이 안 되면 이 기기 기록(save.log, 10위까지)만 보인다.
  규칙은 docs/firebase-rules.json. 새로 쓰기만 되고 고치거나 지울 수 없다. 그래서 같은 판을 다시 적으면 새 줄이 올라가고, 보여 줄 때 판마다 가장 나중 줄만 남긴다(점수 순 100줄, 사용자 결정 2026-12-30. 같은 판의 옛 줄이 섞이므로 250줄을 받아 추린다) */
 const NET=DEV?sessionStorage.getItem('net')||'':'https://gngcompany-ff4d7-default-rtdb.asia-southeast1.firebasedatabase.app';let net=null,netT=0,netOff=0;
-async function netSync(){if(!NET)return; // 못 보낸 기록을 보내고 목록을 새로 받는다
- if(Date.now()-netT<15000&&!save.out?.length)return;netT=Date.now();
+async function netSync(sl){if(!NET)return; // 못 보낸 기록을 보내고 목록을 새로 받는다
+ if(Date.now()-netT<(sl&&net?6e5:15000)&&!save.out?.length)return;/* sl: 죽었을 때는 10분에 한 번만 받는다. 무료 서버의 내려받기 한도를 아끼려고(사용자 결정, 2027-01-01). 이름 남기기·퇴근 랭킹·엔딩은 바로 받는다 */netT=Date.now();
  if(save.out)save.out=save.out.filter(q=>!q.h); // 없앤 특근 모드의 기록은 보내지 않는다
  try{while(save.out?.length){const{s,t,w,a,b,e,r}=save.out[0],q=await fetch(NET+'/log.json',{method:'POST',body:JSON.stringify({s,t,w,a,b,e,r,d:{'.sv':'timestamp'}})});if(q.status>=500)throw 0;save.out.shift();store()}
   const q=await Promise.race([fetch(NET+'/log.json?orderBy=%22s%22&limitToLast=250'),new Promise((_,no)=>setTimeout(no,8000))]);if(!q.ok)throw 0;const M=new Map();
@@ -1785,7 +1785,7 @@ function show(){
  if(m==='over'){P.classList.add('over');if(said||bye)P.classList.add('sd');set('','');overCard(n,tOut?'시간 초과! 오늘도 야근':'앗, 오늘도 야근이에요','야근<br>확정'); // 죽으면 계속할지 여기까지 할지 먼저 고르고, 여기까지일 때만 이름을 남긴다. 남기면 그 판은 끝나고 다음은 새 판(사용자 결정, 2026-12-26)
    if(said){nameBox();btn('새로 도전하기<small>'+esc(fname(fl))+'부터, 점수는 0부터</small>',()=>play(fl),'go');btn('처음으로 돌아가기<small>캐릭터·층 다시 고르기</small>',home,'back')}
    else if(bye){nameBox();btn('아니야, 계속 도전할래<small>이름은 나중에 남기기</small>',()=>{bye=0;show()},'back')}
-   else{btn(cpI>=0?'마지막 정수기에서 계속!':'이 층 처음부터 다시!',retry,'go');if(run.solo)btn('다른 층 고르기',pk,'back');else if(logOk())btn('여기까지 하고 이름 남기기<small>'+(run.s?'누적 ':'')+num(logPts())+'점으로 순위에 올리기</small>',()=>{bye=1;netSync();show()},'back');btn('처음으로 돌아가기',home,'back')}}
+   else{btn(cpI>=0?'마지막 정수기에서 계속!':'이 층 처음부터 다시!',retry,'go');if(run.solo)btn('다른 층 고르기',pk,'back');else if(logOk())btn('여기까지 하고 이름 남기기<small>'+(run.s?'누적 ':'')+num(logPts())+'점으로 순위에 올리기</small>',()=>{bye=1;netT=0;netSync();show()},'back');btn('처음으로 돌아가기',home,'back')}}
  if(m==='clear'){set(fname(fl)+' 통과!','');card(n);if(run.solo){btn('이 층 다시 하기',()=>play(fl,0,1),'go');btn('다른 층 고르기',pk,'re');btn('처음 화면',home,'ho');return}btn('다음: '+esc(fname(fl+1)),()=>{run={...run,lg:lgNow(),s:run.s+score(),dbg:run.dbg||dbg};play(fl+1,0,1)},'go');btn('이 층 처음부터',()=>play(fl,0,1),'re');btn('처음 화면',home,'ho')}
  if(m==='end'){P.className='end';set('','');endRoll();nameBox();const b=btn('<span class="gob">퇴근길 보러 가기</span>',()=>{const f=$('roll')?.fin;if(!f||performance.now()-f<350)return; /* 연출을 넘기려고 누른 손가락에 바로 넘어가지 않게 */b.disabled=true;sfx.sun();if(!run.ev&&!run.dev&&!run.solo){save.run=null;store()}let n=0;const out=()=>{endStop();home()},go=()=>{if(eReady())return album(out);if(n===1){b.firstChild.textContent='퇴근길 가는 중…';b.firstChild.style.animation='none'}if(n%20===19)EI.forEach(m=>{if(m.complete&&!m.naturalWidth)m.src=m.src});n++<100?setTimeout(go,100):out()};go()},'go') /* 그림을 받는 동안 버튼에 알리고, 실패한 그림은 2초마다 다시 받는다. 10초 안에 못 받으면 첫 화면으로 */}
 }
